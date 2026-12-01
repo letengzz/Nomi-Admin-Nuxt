@@ -203,11 +203,22 @@ onMounted(async () => {
           <h1 class="auth-title">{{ t('login.title') }}</h1>
           <p class="auth-subtitle">{{ t('login.subTitle') }}</p>
 
+          <!--
+            validate-on-rule-change 必须关掉（Element Plus 默认是 true）。
+            rules 是 computed，一旦 i18n 的译文/语言在运行期变过就会重新求值：
+            plugins/i18n-runtime.ts 会在 onNuxtReady 里拉一次 /api/i18n/messages，
+            再逐语言 setLocaleMessage 重建消息树 —— 这次写库会让 rules 重新算一个
+            新对象，ElForm 收到 props.rules 变化就对**空表单**跑一遍全量校验，
+            用户刚打开登录页、一个字都没输入，账号和密码框下面就各自冒出红字
+            「请输入账号、手机号或邮箱」「请输入密码」。关掉后校验只在用户操作
+            （blur）或点登录时发生，规则变化只更新文案、不再主动校验。
+          -->
           <ElForm
             ref="formRef"
             :key="formKey"
             :model="formData"
             :rules="rules"
+            :validate-on-rule-change="false"
             @keyup.enter="handleSubmit"
           >
             <ElFormItem prop="userName">

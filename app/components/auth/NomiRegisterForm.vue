@@ -92,6 +92,9 @@ const vRipple: Directive<RippleEl> = {
 };
 
 // computed 而非普通对象：切语言后错误文案会一起重新求值（文档 2.5）。
+// 配套必须写 :validate-on-rule-change="false"：运行期译文重建（i18n-runtime 插件
+// 拉 /api/i18n/messages 后 setLocaleMessage）同样会让本对象重新求值，放任 ElForm
+// 在规则变化时校验，就会出现「用户还没输入，四个框下面先全是红字」。
 const rules = computed<FormRules<RegisterDraft>>(() => {
   const ruleFor = (field: RegisterField): FormItemRule => ({
     validator: (_rule, _value, callback) => {
@@ -171,6 +174,7 @@ async function submit(): Promise<void> {
     class="nomi-register-form"
     :model="form"
     :rules="rules"
+    :validate-on-rule-change="false"
     @keyup.enter="submit"
   >
     <ElFormItem prop="username">

@@ -91,6 +91,9 @@ const vRipple: Directive<RippleEl> = {
 const maskedAccount = computed(() => maskAccount(draft.account));
 
 // computed 而非普通对象：切语言后错误文案会一起重新求值（文档 2.5）。
+// 配套必须写 :validate-on-rule-change="false"：运行期译文重建（i18n-runtime 插件
+// 拉 /api/i18n/messages 后 setLocaleMessage）同样会让本对象重新求值，放任 ElForm
+// 在规则变化时校验，就会出现「用户还没输入，四个框下面先全是红字」。
 const rules = computed<FormRules<ForgetPasswordDraft>>(() => {
   const ruleFor = (field: ForgetPasswordField): FormItemRule => ({
     validator: (_rule, _value, callback) => {
@@ -256,7 +259,14 @@ function handleBack(): void {
       }}
     </p>
 
-    <ElForm ref="formRef" class="nomi-forget-form" :model="draft" :rules="rules" @keyup.enter="submit">
+    <ElForm
+      ref="formRef"
+      class="nomi-forget-form"
+      :model="draft"
+      :rules="rules"
+      :validate-on-rule-change="false"
+      @keyup.enter="submit"
+    >
       <ElFormItem prop="account">
         <ElInput
           v-model.trim="draft.account"
