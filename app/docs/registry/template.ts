@@ -122,6 +122,185 @@ export interface IconPickerModel {
     since: '0.1.0',
     keywords: ['图标', 'icon', 'picker', '选择器', '复制'],
   },
+  {
+    id: 'icon-button-group',
+    group: 'template',
+    category: 'icon',
+    name: { zh: '图标按钮组', en: 'Icon button group' },
+    desc: {
+      zh: '一排同层级的图标动作，按「查看 / 编辑 / 危险」分组；条目本身是已有的 `NomiIconButton`，这一块只负责分组、分隔与右侧定位。',
+      en: 'A row of same-level icon actions grouped as view / edit / destructive; each item is the existing NomiIconButton and this block only owns grouping, dividers and end alignment.',
+    },
+    scenario: {
+      fit: {
+        zh: '列表页或详情页右上角的工具条：刷新、导出、复制链接、编辑、删除——动作多到放不下文字按钮，但每一个都必须有 tooltip。',
+        en: 'Toolbars at the top right of list or detail pages where actions no longer fit as text buttons but each still needs a tooltip.',
+      },
+      avoid: {
+        zh: '互斥切换（如显示密度、视图切换）别套这一块：`NomiIconButton` 的 `active` 只是视觉态、没有 `aria-pressed`，做成切换组读屏用户听不出当前档位。要切换组请先给组件补 `aria-pressed`。',
+        en: 'Do not use it for mutually exclusive toggles (density, view mode): NomiIconButton\'s active flag is visual only and exposes no aria-pressed, so assistive tech cannot tell the current state. Add aria-pressed to the component first.',
+      },
+    },
+    deps: ['app/components/layout/NomiIconButton.vue（tooltip + 焦点环 + 34×34 热区）'],
+    dataContract: `/** 一个图标动作：三个字段都不可省 */
+export interface IconAction {
+  /** 稳定 id：v-for key 与埋点都用它，不用图标名 */
+  id: string;
+  /** 真实存在的 ri:* 名字，漏前缀会静默渲染空白 */
+  icon: string;
+  /** 动作名，同时是 tooltip 与 aria-label，不能为空 */
+  label: string;
+}
+
+/** 分组：组名进 aria-label，视觉上的竖线只是第二通道 */
+export interface IconActionGroup {
+  id: string;
+  label: string;
+  actions: IconAction[];
+}`,
+    a11y: {
+      zh: '容器 role="toolbar" + aria-label，每组 role="group" + 组名；每个按钮的 aria-label 来自 NomiIconButton 的 label（必须传，纯图标按钮不传 label 读屏只剩「按钮」）；危险动作单独成组并贴最右，位置稳定本身就是防护；执行结果用 role="status" aria-live="polite" 播报，不弹 toast 抢焦点。',
+      en: 'The container is a labelled toolbar and each group is a labelled role=group; every button is named through NomiIconButton\'s label prop (a bare icon button without it reads as just "button"); the destructive action sits in its own right-aligned group, and results are announced with role=status/aria-live=polite instead of a focus-stealing toast.',
+    },
+    responsive: {
+      zh: '≥1200 单行、危险组靠右；801~1199 单行但间距收紧到 2px；≤800 工具条占满宽度、隐藏竖线分隔、危险组换行到最右并加一条虚线上边界。',
+      en: 'One row with the destructive group pushed right ≥1200, one row with 2px gaps at 801–1199, and ≤800 the bar goes full width, dividers disappear and the destructive group wraps to its own dashed-top row.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '三组共 7 个动作（查看 3 / 编辑 3 / 危险 1），点任意一个会在下方状态行播报结果。',
+          en: 'Seven actions in three groups (view 3, edit 3, destructive 1); clicking any of them is announced in the status line below.',
+        },
+        file: 'template/icon-button-group/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['图标', 'icon', '按钮组', 'toolbar', '工具条', '动作'],
+  },
+  {
+    id: 'icon-badge',
+    group: 'template',
+    category: 'icon',
+    name: { zh: '图标徽标', en: 'Icon badge' },
+    desc: {
+      zh: '状态徽标与计数角标两块：前者是「图标 + 文字 + 语义语气」的三通道编码，后者把未读数贴在图标右上角并对读屏念出单位。',
+      en: 'Status chips (icon, text and semantic tone as three channels) plus count badges pinned to an icon\'s top-right that announce their unit to screen readers.',
+    },
+    scenario: {
+      fit: {
+        zh: '表格行内状态、卡片头部标签、顶栏铃铛的未读数——凡是"一个短状态 + 可能还有一个数"的位置。',
+        en: 'Status cells inside tables, labels on card headers, unread counts on a bell icon: anywhere a short state plus maybe a number lives.',
+      },
+      avoid: {
+        zh: '状态超过 6 种别用彩色徽标：那时应该是一列可筛选的枚举值，六种以上的颜色谁也记不住，配色也会退化成一堆相近的浅色底。',
+        en: 'Do not use coloured chips for more than six states; that belongs in a filterable enum column, because nobody remembers six-plus colours and the palette degenerates into similar tints.',
+      },
+    },
+    deps: ['app/components/base/NomiIcon.vue', 'design tokens（`--brand-600` / `--warn` / `--danger` / `--info` / `--fg-muted`）'],
+    dataContract: `/** 状态徽标：文字必填，颜色只是第二通道 */
+export interface IconBadgeData {
+  /** 状态枚举值，不用中文名当 key */
+  id: string;
+  /** 展示文案，同时是无障碍名称 */
+  label: string;
+  /** 真实存在的 ri:* 名字 */
+  icon: string;
+  tone: 'brand' | 'warn' | 'danger' | 'info' | 'neutral';
+}
+
+/** 计数角标：0 与 null 语义不同，必须分开 */
+export interface CountBadgeData {
+  id: string;
+  /** 无障碍名称的主体，如「未读消息」 */
+  label: string;
+  icon: string;
+  /** 0 = 这个维度是空（不显示角标）；null = 没有这个维度 */
+  count: number | null;
+}`,
+    a11y: {
+      zh: '图标默认 aria-hidden（NomiIcon 不传 label 时自动加），信息由文字承担；计数角标的外层 role="img" + aria-label「未读消息，12 条」，不让读屏只念一个数字；语义语气不参与信息编码，灰度下文字仍然完整。对比度按正文 4.5:1 校验（浅底 10% 混合 + 中深色文字）。',
+      en: 'Icons are aria-hidden (NomiIcon adds it when no label is passed) so the text carries the meaning; the count wrapper is role=img with a label like "unread messages, 12", never a bare number; tone is decorative, so greyscale keeps all information. Contrast is checked against the 4.5:1 body-text rule.',
+    },
+    responsive: {
+      zh: '≥1200 徽标单行、间距 12px；801~1199 单行、间距收紧到 8px；≤800 换行展示，并以 46% 宽度两列排布计数项，角标字号不缩（缩了就读不出）。',
+      en: 'Single row with 12px gaps ≥1200, single row with 8px gaps at 801–1199, and ≤800 wraps into two 46%-wide columns for counts while the badge font size stays put.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '五个状态徽标（正常 → 异常）+ 四个计数角标，含 128 → 99+ 与计数为 0 不显示两种边界。',
+          en: 'Five status chips (healthy to broken) and four count badges, covering the 128 → 99+ clamp and the zero-count case that renders nothing.',
+        },
+        file: 'template/icon-badge/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['图标', 'icon', '徽标', 'badge', '状态', '角标', '计数'],
+  },
+  {
+    id: 'icon-palette',
+    group: 'template',
+    category: 'icon',
+    name: { zh: '图标色板', en: 'Icon palette' },
+    desc: {
+      zh: '语义色 × 尺寸档位的一张对照矩阵，同一个字形只换颜色与大小；点格子复制粘进 scoped 样式的一行，不给十六进制。',
+      en: 'A semantic-colour by size matrix rendered with one glyph; clicking a cell copies the one line you paste into scoped styles, never a hex value.',
+    },
+    scenario: {
+      fit: {
+        zh: '新做一块界面、或 review 别人的图标用法时对照：确认"这个提示该用 warn 还是 danger"、"这个图标该 16 还是 20"。',
+        en: 'When building a new block or reviewing someone else\'s icon usage: which tone is this hint, and is this glyph 16 or 20?',
+      },
+      avoid: {
+        zh: '不要把它当取色器：色板里没有品牌色阶以外的颜色，也不提供自定义色值的入口——需要新颜色说明缺的是语义令牌，应该先补令牌再回来。',
+        en: 'Do not treat it as a colour picker; it only offers existing semantic tokens and no custom-value entry. Needing a new colour means a token is missing, so add the token first.',
+      },
+    },
+    deps: ['app/components/base/NomiIcon.vue', 'app/utils/clipboard（复制降级）', 'design tokens（语义 CSS 变量）'],
+    dataContract: `/** 一行色板：变量名就是复制出去的内容 */
+export interface PaletteTone {
+  /** 语义 CSS 变量名，形如 --danger */
+  token: string;
+  /** 中文语义名，如「危险」 */
+  label: string;
+  /** 什么时候该用它：一句话，避免"看着好看就用" */
+  usage: string;
+}
+
+/** 一档尺寸：档位固定为 B.5 的四个，不开放任意 px */
+export interface PaletteSize {
+  /** 14 / 16 / 20 / 24 */
+  size: number;
+  /** 档位说明，如「行内」「基准」 */
+  label: string;
+}`,
+    a11y: {
+      zh: '真 table + caption 让读屏能报"品牌色，20px"；行头 th scope="row" 带语义名与变量名，列头 th scope="col" 带像素与档位；每个格子是 44×44 的 button 并带 aria-label（复制动作要在名字里说出来）；焦点环用 `--brand-500` 边框，不用 outline:none 加阴影蒙过去；复制结果 aria-live 播报。',
+      en: 'A real table with a caption so rows and columns are announced together; row headers carry the semantic name and token, column headers the pixel size and tier; each cell is a 44×44 button labelled with what it copies, focus shows a brand-coloured border, and the copy result is announced.',
+    },
+    responsive: {
+      zh: '≥1200 四列尺寸 + 「用在哪」一列全显；801~1199 隐藏「用在哪」、保留四列尺寸；≤800 表格可横向滚动（保住四档对比），窄到放不下的只有说明列，语义色与尺寸两维仍在。',
+      en: 'All four size columns plus the usage column ≥1200, usage hidden at 801–1199, and ≤800 the table scrolls sideways so the four tiers stay comparable while only the usage column drops.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '五行语义色 × 四档尺寸共 20 格，点任意一格复制对应样式行并在下方回显。',
+          en: 'Five tones by four sizes, twenty cells; clicking one copies the style line and echoes it below.',
+        },
+        file: 'template/icon-palette/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['图标', 'icon', '色板', 'palette', '语义色', '尺寸', 'token'],
+  },
 
   // ── 卡片 ────────────────────────────────────────────────────────────────
   {

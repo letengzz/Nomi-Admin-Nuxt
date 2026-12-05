@@ -41,17 +41,24 @@ const demoPath = basicDemo ? `app/docs/demos/${basicDemo.file}` : '';
 const demoText = readFileSync(join(process.cwd(), demoPath), 'utf8');
 
 /**
- * 等动态 import（glob loader）落地；动态 import 比一个微任务多一层。
+ * 等动态 import（glob loader）落地。
  *
  * 判据必须包含「加载中提示消失」：loading 态里 DocsDemo 自己也会渲染一个
  * NomiIcon（转圈），只数 `.stub-icon` 会把它当成"demo 已经渲染好了"，
  * 于是断言拿到 1 个图标就提前通过/失败 —— 这条测试第一版就是栽在这上面。
+ *
+ * 等待方式在 2026-12-06 改过一次：原来是「20 次 flushPromises + setTimeout(0)」，
+ * 数的**轮次**而不是时间。单跑这条测试够用，跑全量时会红 —— demo 的组件与 `?raw`
+ * 两次动态 import 要排队穿过 Vite 的 transform 队列，20 个空 tick 在加载完成前
+ * 就用光了，于是断言拿到 loading 态（页面里只有一个转圈图标），报 "expected 1 to be 4"。
+ * 改成真实时间截止（2.5s）+ 10ms 轮询：判据一字未动，只是"等多久"从数次数换成看时间。
  */
 async function settle(wrapper: VueWrapper): Promise<void> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  const deadline = Date.now() + 2500;
+  while (Date.now() < deadline) {
     if (!wrapper.find('.demo__hint').exists() && wrapper.find('.demo__stage .stub-icon').exists()) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
     await flushPromises();
-    await new Promise((resolve) => setTimeout(resolve, 0));
   }
 }
 

@@ -223,8 +223,8 @@ describe('组件中心 registry · 反漂移', () => {
     const routes = config.slice(start, config.indexOf('\n];', start));
     expect(routes).toContain("'/admin/components'");
     expect(routes).toContain("'/admin/templates'");
-    // 38 条详情页不再手写：清单里必须是 `...docPaths()`，手写清单漏一条线上就 404。
-    expect(routes, '详情页必须由 registry 生成，而不是手写 38 行').toContain('...docPaths()');
+    // 41 条详情页不再手写：清单里必须是 `...docPaths()`，手写清单漏一条线上就 404。
+    expect(routes, '详情页必须由 registry 生成，而不是手写 41 行').toContain('...docPaths()');
 
     // 带 query 的旧形态已作废：清单里不允许再出现 `?c=` / `?t=` 变体。
     const literals = [...routes.matchAll(/'([^']*)'/g)].map((match) => match[1]);
@@ -391,7 +391,7 @@ describe('菜单树 · 路由 · 种子规则', () => {
     ]);
   });
 
-  it('条目全部进菜单（38 个页面对应 38 个菜单项，不含总览）', () => {
+  it('条目全部进菜单（41 个页面对应 41 个菜单项，不含总览）', () => {
     const entryPaths = leaves(menus).filter(
       (path) => path !== COMPONENT_ROOT && path !== TEMPLATE_ROOT,
     );
@@ -412,7 +412,7 @@ describe('菜单树 · 路由 · 种子规则', () => {
   });
 
   it('种子规则与 registry 逐条对齐：路径、类型、标题引用', () => {
-    expect(docsRules.length, 'docs 段节点数应为 2 个中心 + 2 个总览 + 10 个目录 + 38 个条目').toBe(52);
+    expect(docsRules.length, 'docs 段节点数应为 2 个中心 + 2 个总览 + 10 个目录 + 41 个条目').toBe(55);
 
     for (const rule of docsRules) {
       expect(rule.path.startsWith('#') || rule.path.startsWith('/admin/'), `${rule.name} 的 path 不合法`).toBe(true);

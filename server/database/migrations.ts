@@ -1092,7 +1092,7 @@ async function addDocsCentersMenu(pool: Pool): Promise<void> {
  * 需求改成「每个组件、每个模板都是一个独立模块」—— 菜单、面包屑、工作标签都按
  * path 认页面，query 变体在这三处都表达不出来，所以必须补真实节点。
  *
- * 做法：**从 SEED_RULES 的 docs 段推导**，不在这里再抄一份 48 行：
+ * 做法：**从 SEED_RULES 的 docs 段推导**，不在这里再抄一份 55 行：
  *   · 父在子前：按深度排序后逐个处理，父节点的库内 id 由「名字 → id」映射提供
  *     （老库里 69/70 是既有 id，新子节点是自增 id，不能假设两者相等）；
  *   · 已有节点（按 name 命中）走 UPDATE：把 69/70 从 menu 改成 menu_dir、
@@ -1103,8 +1103,13 @@ async function addDocsCentersMenu(pool: Pool): Promise<void> {
  * 新子节点，不借这次迁移给任何人提权。
  *
  * 幂等：每一步都是「按 name 查到就更新到目标状态」，重复跑不会产生第二份节点。
+ *
+ * 为什么 2026-12-06 新增条目时**复用同一个函数**而不是写第二支迁移：这个函数
+ * 的语义本来就是「把库里的 docs 段校正到 SEED_RULES 的目标状态」，不区分"首拆"
+ * 还是"补条目"。再写一支"只插入新模板"的迁移，等于给同一件事留两份实现，
+ * 而两份实现迟早对不上（一支会更新标题与权重，另一支只插入）。
  */
-async function splitDocsCentersMenu(pool: Pool): Promise<void> {
+async function syncDocsMenuTree(pool: Pool): Promise<void> {
   const ts = Math.floor(Date.now() / 1000);
   const docsRules = SEED_RULES.filter((rule) => rule.name.startsWith('docs/'));
   if (docsRules.length === 0) return;
@@ -1250,7 +1255,10 @@ const MIGRATIONS: readonly Migration[] = [
   // 组件中心 / 模板中心入口落库（老库补菜单 + 词条），与 SEED_RULES 的 id 69/70 等价。
   { name: '2026-12-05-add-docs-centers-menu', run: addDocsCentersMenu },
   // 两个中心从「单节点 + query」拆成「中心 → 分组 → 条目」三级，每个条目一页。
-  { name: '2026-12-05-split-docs-centers-menu', run: splitDocsCentersMenu },
+  { name: '2026-12-05-split-docs-centers-menu', run: syncDocsMenuTree },
+  // 图标类模板补齐 3 件（icon-button-group / icon-badge / icon-palette）后，老库要跟上：
+  // 迁移记录表里上一条已标记执行过，不会重跑，所以必须单独登记一次。
+  { name: '2026-12-06-sync-docs-menu-tree', run: syncDocsMenuTree },
 ];
 
 /**
