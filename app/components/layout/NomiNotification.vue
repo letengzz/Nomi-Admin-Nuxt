@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue';
 import { ElDrawer } from 'element-plus';
 import { useWindowSize } from '@vueuse/core';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { isMobileWidth } from '../../composables/useLayout';
 import { useNotificationStore } from '../../stores/notification';
 import { fetchMyNotices } from '../../services/permission';
@@ -72,7 +72,7 @@ const notices = computed(() => {
   return [
     {
       id: 1,
-      icon: 'orders',
+      icon: 'ri:file-list-3-line',
       title: t('layout.notice.orderTitle'),
       text: t('layout.notice.orderText'),
       time: '10:24',
@@ -81,7 +81,7 @@ const notices = computed(() => {
     },
     {
       id: 2,
-      icon: 'users',
+      icon: 'ri:group-line',
       title: t('layout.notice.userTitle'),
       text: t('layout.notice.userText'),
       time: '09:12',
@@ -90,7 +90,7 @@ const notices = computed(() => {
     },
     {
       id: 3,
-      icon: 'shield',
+      icon: 'ri:shield-check-line',
       title: t('layout.notice.systemTitle'),
       text: t('layout.notice.systemText'),
       time: t('layout.notice.yesterday'),
@@ -146,7 +146,7 @@ async function openDetail(noticeId: number, linkable: boolean): Promise<void> {
         class="nomi-notice-item"
         :class="[`tone-${notice.tone}`, { 'is-read': notification.isRead(notice.id) }]"
       >
-        <span class="nomi-notice-icon"><NomiIcon :name="notice.icon" :size="18" /></span>
+        <span class="nomi-notice-icon"><NomiIcon :icon="notice.icon" :size="18" /></span>
         <div class="nomi-notice-body">
           <div class="nomi-notice-title">
             <button

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import NomiIcon from '../../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 
 // activePath 让侧栏高亮「订单列表」而不是详情页本身（文档第 6.2 节 L96）。
 definePageMeta({ layout: 'admin', keepalive: false, activePath: '/admin/orders' });
@@ -10,10 +10,10 @@ const { t } = useI18n();
 useHead({ title: computed(() => t('layout.menu.orderDetail')) });
 
 const timeline = [
-  { key: 'created', icon: 'plus', time: '2026-11-10 09:12', done: true },
-  { key: 'paid', icon: 'wallet', time: '2026-11-10 09:18', done: true },
-  { key: 'shipped', icon: 'orders', time: '2026-11-11 14:30', done: true },
-  { key: 'delivering', icon: 'trending', time: '—', done: false },
+  { key: 'created', icon: 'ri:add-line', time: '2026-11-10 09:12', done: true },
+  { key: 'paid', icon: 'ri:wallet-3-line', time: '2026-11-10 09:18', done: true },
+  { key: 'shipped', icon: 'ri:file-list-3-line', time: '2026-11-11 14:30', done: true },
+  { key: 'delivering', icon: 'ri:line-chart-line', time: '—', done: false },
 ] as const;
 
 const goods = [
@@ -25,8 +25,8 @@ const goods = [
 <template>
   <div>
     <div class="nomi-page-toolbar nomi-page-toolbar--end">
-      <NuxtLink to="/admin/orders" class="nomi-btn"><NomiIcon name="arrow-left" :size="15" />{{ t('layout.orders.back') }}</NuxtLink>
-      <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon name="external" :size="15" />{{ t('layout.orders.export') }}</button>
+      <NuxtLink to="/admin/orders" class="nomi-btn"><NomiIcon icon="ri:arrow-left-line" :size="15" />{{ t('layout.orders.back') }}</NuxtLink>
+      <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon icon="ri:external-link-line" :size="15" />{{ t('layout.orders.export') }}</button>
     </div>
 
     <div class="nomi-grid nomi-grid--main">
@@ -58,7 +58,7 @@ const goods = [
         <div class="nomi-panel-head"><h2>{{ t('layout.orders.detail.timeline') }}</h2></div>
         <div class="detail-timeline">
           <div v-for="(step, index) in timeline" :key="step.key" class="detail-step" :class="{ 'is-done': step.done }">
-            <span class="detail-step-icon"><NomiIcon :name="step.icon" :size="15" /></span>
+            <span class="detail-step-icon"><NomiIcon :icon="step.icon" :size="15" /></span>
             <div>
               <strong>{{ t(`layout.orders.timeline.${step.key}`) }}</strong>
               <time>{{ step.time }}</time>

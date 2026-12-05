@@ -17,7 +17,7 @@
  */
 import { computed } from 'vue';
 import { ElTooltip } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 
 const props = defineProps<{
   /** 气泡里显示的说明文字 */
@@ -41,7 +41,7 @@ const ariaLabel = computed(() => props.label ?? props.content);
       popper-class="nomi-field-tip-pop"
     >
       <span class="nomi-field-tip__dot" role="img" tabindex="0" :aria-label="ariaLabel">
-        <NomiIcon name="info" :size="14" :stroke-width="1.8" />
+        <NomiIcon icon="ri:information-line" :size="14" :stroke-width="1.8" />
       </span>
     </ElTooltip>
   </span>

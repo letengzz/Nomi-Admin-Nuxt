@@ -4,7 +4,7 @@
  * 只在有侧栏的两种布局（left / dual-menu）显示，顶部菜单已经表达路径时就冗余了。
  * 数据来自 useLayoutComputed 的菜单扁平表，不解析 URL 字符串。
  */
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { useLayoutComputed } from '../../composables/useLayout';
 
 const { t } = useI18n();
@@ -16,10 +16,10 @@ const { breadcrumbs, homePath } = useLayoutComputed();
 <template>
   <nav class="nomi-breadcrumb" :aria-label="t('layout.breadcrumb.label')">
     <NuxtLink :to="homePath" class="nomi-breadcrumb-home">
-      <NomiIcon name="home" :size="15" />
+      <NomiIcon icon="ri:home-4-line" :size="15" />
     </NuxtLink>
     <template v-for="(crumb, index) in breadcrumbs" :key="`${crumb.title}-${index}`">
-      <NomiIcon name="chevron-right" :size="13" class="nomi-breadcrumb-sep" />
+      <NomiIcon icon="ri:arrow-right-s-line" :size="13" class="nomi-breadcrumb-sep" />
       <span class="nomi-breadcrumb-text" :class="{ 'is-current': index === breadcrumbs.length - 1 }">
         {{ menuTitle(crumb.title) }}
       </span>

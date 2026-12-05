@@ -41,7 +41,7 @@ export interface WorkTabItem {
 export const HOME_TAB: WorkTabItem = {
   path: HOME_PATH,
   title: 'layout.menu.dashboard',
-  icon: 'dashboard',
+  icon: 'ri:dashboard-line',
   fixedTab: true,
 };
 

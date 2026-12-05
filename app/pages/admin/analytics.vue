@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import NomiIcon from '../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../components/base/NomiIcon.vue';
 
 definePageMeta({ layout: 'admin', keepalive: true });
 defineOptions({ name: 'NomiAdminAnalytics' });
@@ -12,10 +12,10 @@ useHead({ title: computed(() => t('layout.menu.analytics')) });
 const { tableClass } = useTableStyle();
 
 const metrics = [
-  { key: 'pv', value: '48,920', icon: 'eye' },
-  { key: 'uv', value: '12,486', icon: 'users' },
-  { key: 'duration', value: '04:32', icon: 'clock' },
-  { key: 'bounce', value: '23.8%', icon: 'trending' },
+  { key: 'pv', value: '48,920', icon: 'ri:eye-line' },
+  { key: 'uv', value: '12,486', icon: 'ri:group-line' },
+  { key: 'duration', value: '04:32', icon: 'ri:time-line' },
+  { key: 'bounce', value: '23.8%', icon: 'ri:line-chart-line' },
 ] as const;
 
 const bars = [46, 62, 55, 78, 68, 92, 84, 70, 96, 88, 74, 100];
@@ -30,15 +30,15 @@ const channels = [
 <template>
   <div>
     <div class="nomi-page-toolbar nomi-page-toolbar--end">
-      <button type="button" class="nomi-btn"><NomiIcon name="refresh" :size="15" />{{ t('layout.header.refresh') }}</button>
-      <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon name="external" :size="15" />{{ t('layout.analytics.export') }}</button>
+      <button type="button" class="nomi-btn"><NomiIcon icon="ri:refresh-line" :size="15" />{{ t('layout.header.refresh') }}</button>
+      <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon icon="ri:external-link-line" :size="15" />{{ t('layout.analytics.export') }}</button>
     </div>
 
     <div class="nomi-grid nomi-grid--4">
       <div v-for="metric in metrics" :key="metric.key" class="page-content nomi-stat">
         <div class="nomi-stat-top">
           <span class="nomi-stat-label">{{ t(`layout.analytics.${metric.key}`) }}</span>
-          <span class="nomi-stat-icon"><NomiIcon :name="metric.icon" :size="19" /></span>
+          <span class="nomi-stat-icon"><NomiIcon :icon="metric.icon" :size="19" /></span>
         </div>
         <strong class="nomi-stat-value">{{ metric.value }}</strong>
         <div class="nomi-stat-foot"><span class="nomi-trend--up">+6.4%</span><span>{{ t('layout.dashboard.vsLastWeek') }}</span></div>

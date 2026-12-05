@@ -25,6 +25,7 @@ import {
   type FormInstance,
   type FormRules,
 } from 'element-plus';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 import NomiFieldTip from '../../../components/layout/NomiFieldTip.vue';
 import { useFillTable } from '../../../composables/useFillTable';
 import { useMobileLayout } from '../../../composables/useMobileLayout';
@@ -336,7 +337,18 @@ onMounted(load);
           <ElInput v-model="form.path" maxlength="150" placeholder="/admin/system/rules" />
         </ElFormItem>
         <ElFormItem :label="t('auth.rule.icon')">
-          <ElInput v-model="form.icon" maxlength="50" placeholder="shield" />
+          <!-- 图标名走 Iconify 协议：集合:名称。输入即预览，避免填完才发现是空白。 -->
+          <ElInput v-model="form.icon" maxlength="50" placeholder="ri:shield-check-line">
+            <template #prefix>
+              <NomiIcon
+                v-if="form.icon"
+                :icon="form.icon"
+                :size="15"
+                class="rule-icon-preview"
+              />
+              <NomiIcon v-else icon="ri:image-line" :size="15" class="rule-icon-preview" />
+            </template>
+          </ElInput>
         </ElFormItem>
         <ElFormItem :label="t('auth.rule.weigh')">
           <ElInputNumber v-model="form.weigh" :min="-9999" :max="9999" />
@@ -376,6 +388,11 @@ onMounted(load);
 
 .full {
   width: 100%;
+}
+
+/* 输入框前缀里的图标预览：跟占位符同色，不抢输入内容的注意力。 */
+.rule-icon-preview {
+  color: var(--fg-muted);
 }
 
 @media (max-width: 640px) {

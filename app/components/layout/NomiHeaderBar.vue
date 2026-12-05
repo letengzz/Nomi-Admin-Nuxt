@@ -12,7 +12,7 @@ import { useFullscreen, useWindowSize } from '@vueuse/core';
 import NomiBreadcrumb from './NomiBreadcrumb.vue';
 import NomiFastEnter from './NomiFastEnter.vue';
 import NomiHorizontalMenu from './NomiHorizontalMenu.vue';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import NomiIconButton from './NomiIconButton.vue';
 import NomiLogo from './NomiLogo.vue';
 import NomiMixedMenu from './NomiMixedMenu.vue';
@@ -102,10 +102,10 @@ interface MoreAction {
 /** 窄屏收起的主行功能全部搬到这里，不丢失任何已有能力。 */
 const moreActions = computed<MoreAction[]>(() => {
   const actions: (MoreAction & { show: boolean })[] = [
-    { key: 'refresh', icon: 'refresh', label: t('layout.header.refresh'), show: shouldShowRefreshButton.value },
+    { key: 'refresh', icon: 'ri:refresh-line', label: t('layout.header.refresh'), show: shouldShowRefreshButton.value },
     {
       key: 'notification',
-      icon: 'bell',
+      icon: 'ri:notification-3-line',
       label: t('layout.header.notification'),
       show: shouldShowNotification.value || shouldShowChat.value,
     },
@@ -123,7 +123,7 @@ const moreActions = computed<MoreAction[]>(() => {
     },
     {
       key: 'settings',
-      icon: 'settings',
+      icon: 'ri:settings-3-line',
       label: t('layout.header.settings'),
       show: shouldShowSettings.value,
       divided: true,
@@ -216,7 +216,7 @@ onUnmounted(() => {
         <!-- 窄屏必须有汉堡入口；软开关关掉时也不能让抽屉变得无法打开。 -->
         <NomiIconButton
           v-if="isMobileHeader || (isLeftMenu && shouldShowMenuButton)"
-          icon="menu"
+          icon="ri:menu-line"
           :label="t('layout.header.toggleMenu')"
           class="nomi-header-menu-btn"
           @click="visibleMenu"
@@ -226,7 +226,7 @@ onUnmounted(() => {
 
         <NomiIconButton
           v-if="shouldShowRefreshButton && !isMobileHeader"
-          icon="refresh"
+          icon="ri:refresh-line"
           :label="t('layout.header.refresh')"
           spin-on-hover
           class="nomi-header-refresh"
@@ -234,7 +234,7 @@ onUnmounted(() => {
         />
 
         <NomiFastEnter v-if="shouldShowFastEnter && !isMobileHeader">
-          <NomiIconButton icon="function" :label="t('layout.fastEnter.title')" />
+          <NomiIconButton icon="ri:apps-2-line" :label="t('layout.fastEnter.title')" />
         </NomiFastEnter>
 
         <NomiBreadcrumb v-if="shouldShowBreadcrumb && (isLeftMenu || isDualMenu) && !isMobileHeader" />
@@ -263,13 +263,13 @@ onUnmounted(() => {
           class="nomi-search-trigger"
           @click="openSearch"
         >
-          <NomiIcon name="search" :size="16" />
+          <NomiIcon icon="ri:search-line" :size="16" />
           <span>{{ t('layout.search.title') }}</span>
           <kbd>⌘ K</kbd>
         </button>
         <NomiIconButton
           v-if="shouldShowGlobalSearch && isMobileHeader"
-          icon="search"
+          icon="ri:search-line"
           :label="t('layout.search.title')"
           @click="openSearch"
         />
@@ -277,7 +277,7 @@ onUnmounted(() => {
         <NomiIconButton
           v-if="shouldShowFullscreen && !isMobileHeader"
           class="nomi-hide-md"
-          :icon="isFullscreen ? 'fullscreen-exit' : 'fullscreen'"
+          :icon="isFullscreen ? 'ri:fullscreen-exit-line' : 'ri:fullscreen-line'"
           :label="t('layout.header.fullscreen')"
           @click="toggleFullscreen()"
         />
@@ -290,7 +290,7 @@ onUnmounted(() => {
         >
           <span class="nomi-dropdown-ref">
             <NomiIconButton
-              icon="translate"
+              icon="ri:translate"
               :label="t('layout.header.language')"
               :active="languageOpen"
               :tooltip-disabled="languageOpen"
@@ -312,14 +312,14 @@ onUnmounted(() => {
 
         <NomiIconButton
           v-if="shouldShowNotification && !isMobileHeader"
-          icon="bell"
+          icon="ri:notification-3-line"
           :label="t('layout.header.notification')"
           :dot="notification.hasUnread"
           @click="openNotification"
         />
         <NomiIconButton
           v-if="shouldShowChat && !isMobileHeader"
-          icon="chat"
+          icon="ri:message-3-line"
           :label="t('layout.header.chat')"
           @click="openNotification"
         />
@@ -337,7 +337,7 @@ onUnmounted(() => {
           <template #reference>
             <span class="nomi-guide-ref">
               <NomiIconButton
-                icon="settings"
+                icon="ri:settings-3-line"
                 :label="t('layout.header.settings')"
                 spin-on-hover
                 @click="openSetting"
@@ -349,7 +349,7 @@ onUnmounted(() => {
 
         <NomiIconButton
           v-if="shouldShowThemeToggle && !isMobileHeader"
-          :icon="isDark ? 'sun' : 'moon'"
+          :icon="isDark ? 'ri:sun-line' : 'ri:moon-line'"
           :label="t('layout.header.theme')"
           @click="setting.toggleDark($event.currentTarget)"
         />
@@ -369,7 +369,7 @@ onUnmounted(() => {
             class="nomi-header-more"
             :aria-label="t('layout.header.more')"
           >
-            <NomiIcon name="more" :size="19" />
+            <NomiIcon icon="ri:more-2-fill" :size="19" />
           </button>
           <template #dropdown>
             <ElDropdownMenu class="nomi-more-menu">
@@ -379,7 +379,7 @@ onUnmounted(() => {
                 :command="action.key"
                 :divided="action.divided"
               >
-                <NomiIcon :name="action.icon" :size="15" />
+                <NomiIcon :icon="action.icon" :size="15" />
                 <span>{{ action.label }}</span>
               </ElDropdownItem>
             </ElDropdownMenu>

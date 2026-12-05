@@ -8,7 +8,7 @@
  * 关闭标签同时把组件 name 写进 keepAliveExclude，与 <KeepAlive> 同步。
  */
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { useLayoutStore } from '../../stores/layout';
 import { useWorktabStore, type WorkTabItem } from '../../stores/worktab';
 import { normalizeMenuPath } from '../../utils/path';
@@ -89,18 +89,18 @@ const menuItems = computed<MenuItem[]>(() => {
   const isCurrent = clickedPath.value === activeTab.value;
   const fixedCount = list.value.filter((tab) => tab.fixedTab).length;
   return [
-    { key: 'refresh', label: t('layout.worktab.refresh'), icon: 'refresh', disabled: !isCurrent },
+    { key: 'refresh', label: t('layout.worktab.refresh'), icon: 'ri:refresh-line', disabled: !isCurrent },
     {
       key: 'fixed',
       label: clicked?.fixedTab ? t('layout.worktab.unfix') : t('layout.worktab.fix'),
-      icon: 'pin',
+      icon: 'ri:pushpin-line',
       disabled: !clicked,
       divided: true,
     },
-    { key: 'left', label: t('layout.worktab.closeLeft'), icon: 'arrow-left', disabled: index <= fixedCount },
-    { key: 'right', label: t('layout.worktab.closeRight'), icon: 'arrow-right', disabled: index < 0 || index >= list.value.length - 1 },
-    { key: 'other', label: t('layout.worktab.closeOther'), icon: 'copy', disabled: list.value.length - fixedCount <= 1 },
-    { key: 'all', label: t('layout.worktab.closeAll'), icon: 'close', disabled: list.value.length - fixedCount <= 0 },
+    { key: 'left', label: t('layout.worktab.closeLeft'), icon: 'ri:arrow-left-line', disabled: index <= fixedCount },
+    { key: 'right', label: t('layout.worktab.closeRight'), icon: 'ri:arrow-right-line', disabled: index < 0 || index >= list.value.length - 1 },
+    { key: 'other', label: t('layout.worktab.closeOther'), icon: 'ri:file-copy-line', disabled: list.value.length - fixedCount <= 1 },
+    { key: 'all', label: t('layout.worktab.closeAll'), icon: 'ri:close-line', disabled: list.value.length - fixedCount <= 0 },
   ];
 });
 
@@ -151,7 +151,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
           @click="clickTab(tab)"
           @contextmenu="showMenu($event, tab.path)"
         >
-          <NomiIcon :name="tab.icon" :size="14" />
+          <NomiIcon :icon="tab.icon" :size="14" />
           <span class="nomi-worktab-label">{{ labelOf(tab) }}</span>
           <button
             v-if="!tab.fixedTab && list.length > 1"
@@ -160,7 +160,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
             :aria-label="t('layout.worktab.close')"
             @click.stop="closeWorktab('current', tab.path)"
           >
-            <NomiIcon name="close" :size="12" />
+            <NomiIcon icon="ri:close-line" :size="12" />
           </button>
         </div>
       </div>
@@ -172,7 +172,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
       :aria-label="t('layout.worktab.more')"
       @click.stop="showMenu($event, activeTab)"
     >
-      <NomiIcon name="chevron-down" :size="16" />
+      <NomiIcon icon="ri:arrow-down-s-line" :size="16" />
     </button>
 
     <Teleport to="body">
@@ -191,7 +191,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick));
             :disabled="item.disabled"
             @click="selectMenu(item)"
           >
-            <NomiIcon :name="item.icon" :size="15" />
+            <NomiIcon :icon="item.icon" :size="15" />
             <span>{{ item.label }}</span>
           </button>
         </template>

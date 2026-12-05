@@ -22,7 +22,7 @@ import {
   type FormItemRule,
   type FormRules,
 } from 'element-plus';
-import NomiIcon from '../layout/NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { fetchResetPassword, fetchSendResetCode, getErrorMessage } from '../../services/auth';
 import { isDemoMode } from '../../utils/api';
 import {
@@ -275,7 +275,7 @@ function handleBack(): void {
           :disabled="step === 2"
           autocomplete="username"
         >
-          <template #prefix><NomiIcon name="user" :size="16" /></template>
+          <template #prefix><NomiIcon icon="ri:user-line" :size="16" /></template>
         </ElInput>
       </ElFormItem>
 
@@ -290,7 +290,7 @@ function handleBack(): void {
               inputmode="numeric"
               autocomplete="one-time-code"
             >
-              <template #prefix><NomiIcon name="shield" :size="16" /></template>
+              <template #prefix><NomiIcon icon="ri:shield-check-line" :size="16" /></template>
             </ElInput>
             <ElButton
               class="nomi-forget-code-btn"
@@ -325,7 +325,7 @@ function handleBack(): void {
             :placeholder="t('forgetPassword.newPasswordPlaceholder')"
             @blur="revalidateConfirm"
           >
-            <template #prefix><NomiIcon name="lock" :size="16" /></template>
+            <template #prefix><NomiIcon icon="ri:lock-line" :size="16" /></template>
           </ElInput>
         </ElFormItem>
 
@@ -338,7 +338,7 @@ function handleBack(): void {
             autocomplete="new-password"
             :placeholder="t('forgetPassword.confirmPlaceholder')"
           >
-            <template #prefix><NomiIcon name="lock" :size="16" /></template>
+            <template #prefix><NomiIcon icon="ri:lock-line" :size="16" /></template>
           </ElInput>
         </ElFormItem>
       </template>

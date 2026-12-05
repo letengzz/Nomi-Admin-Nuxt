@@ -12,7 +12,7 @@
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ElTag } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { useNotificationStore } from '../../stores/notification';
 import { marqueeOffset, nextCarouselIndex } from '../../utils/notice-marquee';
 
@@ -98,7 +98,7 @@ function onResize(): void {
     @mouseenter="paused = true"
     @mouseleave="paused = false"
   >
-    <NomiIcon name="bell" :size="16" />
+    <NomiIcon icon="ri:notification-3-line" :size="16" />
     <ElTag size="small" type="danger" effect="plain" class="top-notice-tag">
       {{ t('auth.notice.top') }}
     </ElTag>
@@ -113,15 +113,15 @@ function onResize(): void {
     </div>
     <div v-if="total > 1" class="top-notice-nav">
       <button type="button" :aria-label="t('layout.topNotice.prev')" @click="move(-1)">
-        <NomiIcon name="arrow-left" :size="13" />
+        <NomiIcon icon="ri:arrow-left-line" :size="13" />
       </button>
       <span class="top-notice-count">{{ activeIndex + 1 }}/{{ total }}</span>
       <button type="button" :aria-label="t('layout.topNotice.next')" @click="move(1)">
-        <NomiIcon name="arrow-right" :size="13" />
+        <NomiIcon icon="ri:arrow-right-line" :size="13" />
       </button>
     </div>
     <button type="button" class="top-notice-close" :aria-label="t('layout.worktab.close')" @click="emit('close')">
-      <NomiIcon name="close" :size="14" />
+      <NomiIcon icon="ri:close-line" :size="14" />
     </button>
   </div>
 </template>

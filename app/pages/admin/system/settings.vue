@@ -18,7 +18,7 @@ import {
   ElSelect,
   ElSwitch,
 } from 'element-plus';
-import NomiIcon from '../../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 import NomiLogo from '../../../components/layout/NomiLogo.vue';
 import { useSiteStore } from '../../../stores/site';
 import {
@@ -43,13 +43,13 @@ const site = useSiteStore();
 type EditableSection = ConfigSection;
 
 const SECTIONS: readonly { key: ConfigSection; label: string; icon: string }[] = [
-  { key: 'site', label: 'layout.systemConfig.sections.site', icon: 'settings' },
-  { key: 'security', label: 'layout.systemConfig.sections.security', icon: 'shield' },
-  { key: 'login', label: 'layout.systemConfig.sections.login', icon: 'user' },
-  { key: 'email', label: 'layout.systemConfig.sections.email', icon: 'file' },
-  { key: 'storage', label: 'layout.systemConfig.sections.storage', icon: 'grid' },
-  { key: 'environment', label: 'layout.systemConfig.sections.environment', icon: 'monitor' },
-  { key: 'seo', label: 'layout.systemConfig.sections.seo', icon: 'search' },
+  { key: 'site', label: 'layout.systemConfig.sections.site', icon: 'ri:settings-3-line' },
+  { key: 'security', label: 'layout.systemConfig.sections.security', icon: 'ri:shield-check-line' },
+  { key: 'login', label: 'layout.systemConfig.sections.login', icon: 'ri:user-line' },
+  { key: 'email', label: 'layout.systemConfig.sections.email', icon: 'ri:file-text-line' },
+  { key: 'storage', label: 'layout.systemConfig.sections.storage', icon: 'ri:layout-grid-line' },
+  { key: 'environment', label: 'layout.systemConfig.sections.environment', icon: 'ri:computer-line' },
+  { key: 'seo', label: 'layout.systemConfig.sections.seo', icon: 'ri:search-line' },
 ];
 
 /** 三档环境的固定取值：顺序与配色都在这里，下拉与单选共用。 */
@@ -236,7 +236,7 @@ onMounted(load);
           :class="{ 'is-active': active === item.key }"
           @click="active = item.key"
         >
-          <NomiIcon :name="item.icon" :size="17" />
+          <NomiIcon :icon="item.icon" :size="17" />
           <span>{{ t(item.label) }}</span>
         </button>
       </aside>
@@ -286,7 +286,7 @@ onMounted(load);
                   <strong>{{ uploading === 'logo' ? label('site.uploading') : label('site.clickToReplace') }}</strong>
                   <small>{{ label('site.logoHint') }}</small>
                 </span>
-                <NomiIcon name="upload" :size="16" />
+                <NomiIcon icon="ri:upload-2-line" :size="16" />
               </button>
               <p class="config-tip">{{ label('site.uploadHint') }}</p>
             </div>
@@ -311,7 +311,7 @@ onMounted(load);
                   <strong>{{ uploading === 'favicon' ? label('site.uploading') : label('site.clickToReplace') }}</strong>
                   <small>{{ label('site.faviconHint') }}</small>
                 </span>
-                <NomiIcon name="upload" :size="16" />
+                <NomiIcon icon="ri:upload-2-line" :size="16" />
               </button>
               <p class="config-tip">{{ label('site.uploadHint') }}</p>
             </div>

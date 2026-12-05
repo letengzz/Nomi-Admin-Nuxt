@@ -295,7 +295,7 @@ async function renameRoles(pool: Pool): Promise<void> {
   );
 
   await pool.query(
-    "UPDATE `permission_rule` SET `title` = 'layout.menu.roles', `icon` = 'role', `path` = '/admin/system/roles', `update_time` = ? WHERE `name` = 'system/role'",
+    "UPDATE `permission_rule` SET `title` = 'layout.menu.roles', `icon` = 'ri:user-settings-line', `path` = '/admin/system/roles', `update_time` = ? WHERE `name` = 'system/role'",
     [ts],
   );
 }
@@ -310,7 +310,7 @@ async function addDepartmentMenu(pool: Pool): Promise<void> {
   let targetId = menuId;
   if (!targetId) {
     const [inserted] = await pool.query<ResultSetHeader>(
-      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.departments', 'system/department', '/admin/system/departments', 'department', 50, 1, ?, ?)",
+      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.departments', 'system/department', '/admin/system/departments', 'ri:organization-chart', 50, 1, ?, ?)",
       [systemDir, ts, ts],
     );
     targetId = inserted.insertId;
@@ -440,7 +440,7 @@ async function addLanguageMenu(pool: Pool): Promise<void> {
   let menuId = await ruleIdByName(pool, 'system/language');
   if (!menuId) {
     const [inserted] = await pool.query<ResultSetHeader>(
-      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.languages', 'system/language', '/admin/system/languages', 'language', 15, 1, ?, ?)",
+      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.languages', 'system/language', '/admin/system/languages', 'ri:translate-2', 15, 1, ?, ?)",
       [systemDir, ts, ts],
     );
     menuId = inserted.insertId;
@@ -908,7 +908,7 @@ async function addSystemMonitorMenu(pool: Pool): Promise<void> {
   let dirId = await ruleIdByName(pool, 'monitor');
   if (!dirId) {
     const [inserted] = await pool.query<ResultSetHeader>(
-      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (0, 'menu_dir', 'layout.menu.monitor', 'monitor', '#group-monitor', 'monitor', 65, 1, ?, ?)",
+      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (0, 'menu_dir', 'layout.menu.monitor', 'monitor', '#group-monitor', 'ri:computer-line', 65, 1, ?, ?)",
       [ts, ts],
     );
     dirId = inserted.insertId;
@@ -918,7 +918,7 @@ async function addSystemMonitorMenu(pool: Pool): Promise<void> {
   let onlineId = await ruleIdByName(pool, 'monitor/online');
   if (!onlineId) {
     const [inserted] = await pool.query<ResultSetHeader>(
-      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.onlineUsers', 'monitor/online', '/admin/monitor/online', 'monitor', 60, 1, ?, ?)",
+      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.onlineUsers', 'monitor/online', '/admin/monitor/online', 'ri:computer-line', 60, 1, ?, ?)",
       [dirId, ts, ts],
     );
     onlineId = inserted.insertId;
@@ -926,7 +926,7 @@ async function addSystemMonitorMenu(pool: Pool): Promise<void> {
 
   // 只搬「还停在旧路径」的节点：管理员在菜单管理里改过的标题不会被迁移覆盖。
   await pool.query(
-    "UPDATE `permission_rule` SET `pid` = ?, `path` = '/admin/monitor/logs', `title` = 'layout.menu.systemLogs', `icon` = 'file', `weigh` = 50 WHERE `name` = 'system/log' AND `path` = '/admin/system/logs'",
+    "UPDATE `permission_rule` SET `pid` = ?, `path` = '/admin/monitor/logs', `title` = 'layout.menu.systemLogs', `icon` = 'ri:file-text-line', `weigh` = 50 WHERE `name` = 'system/log' AND `path` = '/admin/system/logs'",
     [dirId],
   );
 
@@ -1110,6 +1110,8 @@ const MIGRATIONS: readonly Migration[] = [
   { name: '2026-11-23-sync-ip-location-public-entry', run: syncLanguageSeedEntries },
   // 逻辑删除：业务主表补 deleted 列，唯一键扩成复合键；老库启动即自动升级。
   { name: '2026-11-26-add-soft-delete', run: addSoftDeleteColumns },
+  // 图标系统：内联 SVG 短名（dashboard 等）迁到 Iconify 的 ri:*，老库菜单不再丢图标。
+  { name: '2026-12-04-icon-system-remix', run: migrateLegacyIcons },
 ];
 
 /**
@@ -1167,7 +1169,7 @@ async function addNoticeModule(pool: Pool): Promise<void> {
   let menuId = existing;
   if (!menuId) {
     const [inserted] = await pool.query<ResultSetHeader>(
-      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.notices', 'system/notice', '/admin/system/notices', 'notice', 55, 1, ?, ?)",
+      "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, 'menu', 'layout.menu.notices', 'system/notice', '/admin/system/notices', 'ri:notification-4-line', 55, 1, ?, ?)",
       [systemDir, ts, ts],
     );
     menuId = inserted.insertId;
@@ -1274,6 +1276,97 @@ async function hardenSeededCredentials(pool: Pool): Promise<void> {
     console.warn(
       `[security] 以下种子账号仍在使用旧版默认口令，已标记为「首次登录必须改密」：${flagged.join(', ')}`,
     );
+  }
+}
+
+/**
+ * 内联 SVG 短名 → Iconify 名字（Remix Icon）。
+ *
+ * 菜单图标存在 `permission_rule.icon` 里。历史值是 `dashboard`、`department`
+ * 这类短名，对应已经删掉的 `app/components/layout/NomiIcon.vue` 路径表。
+ * 前端现在只认 `集合:名称`，老库不改就会「菜单文字在、图标全空」。
+ *
+ * 只迁移**确定发布过**的名字；新库的种子已经是 `ri:*`，匹配不到任何一行。
+ */
+const LEGACY_ICON_NAMES: ReadonlyArray<readonly [string, string]> = [
+  ['arrow-left', 'ri:arrow-left-line'],
+  ['arrow-right', 'ri:arrow-right-line'],
+  ['bell', 'ri:notification-3-line'],
+  ['chart', 'ri:bar-chart-line'],
+  ['chat', 'ri:message-3-line'],
+  ['check', 'ri:check-line'],
+  ['chevron-down', 'ri:arrow-down-s-line'],
+  ['chevron-left', 'ri:arrow-left-s-line'],
+  ['chevron-right', 'ri:arrow-right-s-line'],
+  ['clock', 'ri:time-line'],
+  ['close', 'ri:close-line'],
+  ['copy', 'ri:file-copy-line'],
+  ['dashboard', 'ri:dashboard-line'],
+  ['department', 'ri:organization-chart'],
+  ['external', 'ri:external-link-line'],
+  ['eye', 'ri:eye-line'],
+  ['file', 'ri:file-text-line'],
+  ['function', 'ri:apps-2-line'],
+  ['grid', 'ri:layout-grid-line'],
+  ['home', 'ri:home-4-line'],
+  ['info', 'ri:information-line'],
+  ['language', 'ri:translate-2'],
+  ['link', 'ri:link'],
+  ['lock', 'ri:lock-line'],
+  ['logout', 'ri:logout-box-r-line'],
+  ['mail', 'ri:mail-line'],
+  ['menu', 'ri:menu-line'],
+  ['mobile', 'ri:smartphone-line'],
+  ['monitor', 'ri:computer-line'],
+  ['moon', 'ri:moon-line'],
+  ['more', 'ri:more-2-fill'],
+  ['notice', 'ri:notification-4-line'],
+  ['orders', 'ri:file-list-3-line'],
+  ['pin', 'ri:pushpin-line'],
+  ['plus', 'ri:add-line'],
+  ['refresh', 'ri:refresh-line'],
+  ['reset', 'ri:restart-line'],
+  ['role', 'ri:user-settings-line'],
+  ['search', 'ri:search-line'],
+  ['settings', 'ri:settings-3-line'],
+  ['shield', 'ri:shield-check-line'],
+  ['sliders', 'ri:equalizer-line'],
+  ['sparkles', 'ri:magic-line'],
+  ['sun', 'ri:sun-line'],
+  ['switch', 'ri:arrow-left-right-line'],
+  ['translate', 'ri:translate'],
+  ['trending', 'ri:line-chart-line'],
+  ['upload', 'ri:upload-2-line'],
+  ['user', 'ri:user-line'],
+  ['users', 'ri:group-line'],
+  ['wallet', 'ri:wallet-3-line'],
+];
+
+/**
+ * 把菜单表里残留的旧图标名升级成 `ri:*`。
+ *
+ * 幂等：WHERE 只命中旧名字；迁移过一次后不再有行匹配，第二次是空操作。
+ * 不做「猜测式」匹配：不在表里的值原样保留，避免把管理员自定义的图标名改坏。
+ */
+async function migrateLegacyIcons(pool: Pool): Promise<void> {
+  if (!(await tableExists(pool, 'permission_rule'))) return;
+
+  const oldNames = LEGACY_ICON_NAMES.map(([old]) => old);
+  const cases = LEGACY_ICON_NAMES.map(() => 'WHEN ? THEN ?').join(' ');
+  const placeholders = oldNames.map(() => '?').join(', ');
+  const params = [...LEGACY_ICON_NAMES.flatMap(([old, next]) => [old, next]), ...oldNames];
+
+  const [result] = await pool.query<ResultSetHeader>(
+    'UPDATE `permission_rule` SET `icon` = CASE `icon` ' +
+      cases +
+      ' ELSE `icon` END WHERE `icon` IN (' +
+      placeholders +
+      ')',
+    params,
+  );
+
+  if (result.affectedRows > 0) {
+    console.info(`[db] 图标名已升级为 Remix Icon：${result.affectedRows} 个菜单节点`);
   }
 }
 

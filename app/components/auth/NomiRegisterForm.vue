@@ -22,7 +22,7 @@ import {
   type FormItemRule,
   type FormRules,
 } from 'element-plus';
-import NomiIcon from '../layout/NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import NomiPrivacyPolicy from './NomiPrivacyPolicy.vue';
 import { fetchRegister } from '../../services/auth';
 import {
@@ -185,7 +185,7 @@ async function submit(): Promise<void> {
         :placeholder="t('register.placeholder.username')"
         autocomplete="username"
       >
-        <template #prefix><NomiIcon name="user" :size="16" /></template>
+        <template #prefix><NomiIcon icon="ri:user-line" :size="16" /></template>
       </ElInput>
     </ElFormItem>
 
@@ -199,7 +199,7 @@ async function submit(): Promise<void> {
         :placeholder="t('register.placeholder.password')"
         @blur="revalidateConfirm"
       >
-        <template #prefix><NomiIcon name="lock" :size="16" /></template>
+        <template #prefix><NomiIcon icon="ri:lock-line" :size="16" /></template>
       </ElInput>
     </ElFormItem>
 
@@ -212,7 +212,7 @@ async function submit(): Promise<void> {
         autocomplete="new-password"
         :placeholder="t('register.placeholder.confirmPassword')"
       >
-        <template #prefix><NomiIcon name="shield" :size="16" /></template>
+        <template #prefix><NomiIcon icon="ri:shield-check-line" :size="16" /></template>
       </ElInput>
     </ElFormItem>
 

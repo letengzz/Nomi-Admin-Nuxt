@@ -12,7 +12,7 @@
  */
 import { onUnmounted, ref } from 'vue';
 import { ElTooltip } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 
 /**
  * 必须显式声明 click：根元素是 ElTooltip（组件），不声明时父组件的 @click
@@ -69,7 +69,7 @@ onUnmounted(() => {
       @click="handleClick"
       @animationend="onSpinEnd"
     >
-      <NomiIcon :name="icon" :size="size" />
+      <NomiIcon :icon="icon" :size="size" />
       <span v-if="dot" class="nomi-icon-btn__dot" />
       <slot />
     </button>
@@ -78,10 +78,6 @@ onUnmounted(() => {
 
 <style scoped>
 .nomi-icon-btn {
-  /* 语言图标的三种状态由这两个变量下发；其他图标不读取，零影响。 */
-  --nomi-lang-secondary-opacity: 0.8;
-  --nomi-lang-marker-opacity: 0;
-
   position: relative;
   display: inline-flex;
   width: 34px;
@@ -100,17 +96,13 @@ onUnmounted(() => {
 
 .nomi-icon-btn:hover,
 .nomi-icon-btn.is-active {
-  --nomi-lang-secondary-opacity: 1;
-
   color: var(--el-color-primary);
   background: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
 }
 
-/* 下拉展开态：在 hover 之上加一圈内描边并亮起指示点，与 hover 明确区分。
+/* 下拉展开态：在 hover 之上加一圈内描边，与 hover 明确区分。
    inset 阴影不占布局空间，34×34 按钮尺寸保持不变。 */
 .nomi-icon-btn.is-active {
-  --nomi-lang-marker-opacity: 1;
-
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--el-color-primary) 30%, transparent);
 }
 

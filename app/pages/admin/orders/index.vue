@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import NomiIcon from '../../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 
 definePageMeta({ layout: 'admin', keepalive: true });
 defineOptions({ name: 'NomiAdminOrders' });
@@ -38,9 +38,9 @@ function openDetail(): void {
     <section class="page-content">
       <div class="nomi-page-toolbar nomi-page-toolbar--end">
         <button type="button" class="nomi-btn" @click="openDetail">
-          <NomiIcon name="file" :size="15" />{{ t('layout.orders.detailEntry') }}
+          <NomiIcon icon="ri:file-text-line" :size="15" />{{ t('layout.orders.detailEntry') }}
         </button>
-        <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon name="plus" :size="15" />{{ t('layout.dashboard.newOrder') }}</button>
+        <button type="button" class="nomi-btn nomi-btn--primary"><NomiIcon icon="ri:add-line" :size="15" />{{ t('layout.dashboard.newOrder') }}</button>
       </div>
       <div class="orders-filters">
         <button

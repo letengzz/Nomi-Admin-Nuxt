@@ -5,7 +5,7 @@
  * （切片逻辑在 useLayoutComputed.sidebarMenuList）。
  */
 import { computed, ref } from 'vue';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import type { NomiMenuItem } from '../../constants/layout';
 import { useLayoutComputed } from '../../composables/useLayout';
 
@@ -36,7 +36,7 @@ async function activate(menu: NomiMenuItem): Promise<void> {
       :aria-label="t('layout.header.scrollLeft')"
       @click="scrollBy(-180)"
     >
-      <NomiIcon name="chevron-left" :size="16" />
+      <NomiIcon icon="ri:arrow-left-s-line" :size="16" />
     </button>
 
     <div ref="scroller" class="nomi-mixed-scroller">
@@ -48,7 +48,7 @@ async function activate(menu: NomiMenuItem): Promise<void> {
         :class="{ 'is-active': activeTopMenu?.path === menu.path }"
         @click="activate(menu)"
       >
-        <NomiIcon :name="menu.icon" :size="17" />
+        <NomiIcon :icon="menu.icon" :size="17" />
         <span>{{ menuTitle(menu.title) }}</span>
         <span v-if="menu.children?.length" class="nomi-mixed-count">{{ menu.children.length }}</span>
       </button>
@@ -60,7 +60,7 @@ async function activate(menu: NomiMenuItem): Promise<void> {
       :aria-label="t('layout.header.scrollRight')"
       @click="scrollBy(180)"
     >
-      <NomiIcon name="chevron-right" :size="16" />
+      <NomiIcon icon="ri:arrow-right-s-line" :size="16" />
     </button>
   </nav>
 </template>

@@ -10,7 +10,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { ElDialog, ElInput } from 'element-plus';
 import { useWindowSize } from '@vueuse/core';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import type { FlatMenuItem } from '../../constants/layout';
 import { isMobileWidth } from '../../composables/useLayout';
 import { useMenuStore } from '../../stores/menu';
@@ -89,7 +89,7 @@ async function pick(path: string): Promise<void> {
 <template>
   <ElDialog v-model="visible" :width="dialogWidth" :show-close="false" align-center class="nomi-search-dialog">
     <div class="nomi-search-input" @keydown="onKeydown">
-      <NomiIcon name="search" :size="19" />
+      <NomiIcon icon="ri:search-line" :size="19" />
       <ElInput
         ref="inputRef"
         v-model="keyword"
@@ -119,10 +119,10 @@ async function pick(path: string): Promise<void> {
         @mouseenter="activeIndex = index"
         @click="pick(item.path)"
       >
-        <span class="nomi-search-result-icon"><NomiIcon :name="item.icon" :size="16" /></span>
+        <span class="nomi-search-result-icon"><NomiIcon :icon="item.icon" :size="16" /></span>
         <span class="nomi-search-result-title">{{ menuTitle(item.title) }}</span>
         <span class="nomi-search-result-path">{{ item.path }}</span>
-        <NomiIcon name="arrow-right" :size="15" />
+        <NomiIcon icon="ri:arrow-right-line" :size="15" />
       </button>
       <p v-if="results.length === 0" class="nomi-search-empty">{{ t('layout.search.empty') }}</p>
     </div>

@@ -85,18 +85,18 @@ export interface NomiMenuItem {
 }
 
 export const MENU_LIST: readonly NomiMenuItem[] = [
-  { path: HOME_PATH, title: 'layout.menu.dashboard', icon: 'dashboard', fixedTab: true },
-  { path: '/admin/analytics', title: 'layout.menu.analytics', icon: 'chart' },
+  { path: HOME_PATH, title: 'layout.menu.dashboard', icon: 'ri:dashboard-line', fixedTab: true },
+  { path: '/admin/analytics', title: 'layout.menu.analytics', icon: 'ri:bar-chart-line' },
   {
     path: '#group-business',
     title: 'layout.menu.business',
-    icon: 'grid',
+    icon: 'ri:layout-grid-line',
     children: [
-      { path: '/admin/orders', title: 'layout.menu.orders', icon: 'orders', showBadge: true },
+      { path: '/admin/orders', title: 'layout.menu.orders', icon: 'ri:file-list-3-line', showBadge: true },
       {
         path: '/admin/orders/detail',
         title: 'layout.menu.orderDetail',
-        icon: 'file',
+        icon: 'ri:file-text-line',
         activePath: '/admin/orders',
       },
     ],
@@ -104,26 +104,26 @@ export const MENU_LIST: readonly NomiMenuItem[] = [
   {
     path: '#group-system',
     title: 'layout.menu.system',
-    icon: 'settings',
+    icon: 'ri:settings-3-line',
     // 顺序与服务端 permission_rule.weigh 保持一致（用户 → 部门 → 角色 → 节点 → 设置）：
     // 这份静态表只在「还没拿到动态菜单」时兜底，两者不一致会让人以为菜单会自己抖动。
     children: [
-      { path: '/admin/system/users', title: 'layout.menu.users', icon: 'users' },
-      { path: '/admin/system/notices', title: 'layout.menu.notices', icon: 'notice' },
-      { path: '/admin/system/departments', title: 'layout.menu.departments', icon: 'department' },
-      { path: '/admin/system/roles', title: 'layout.menu.roles', icon: 'role' },
-      { path: '/admin/system/rules', title: 'layout.menu.rules', icon: 'menu' },
-      { path: '/admin/system/languages', title: 'layout.menu.languages', icon: 'language' },
-      { path: '/admin/system/settings', title: 'layout.menu.systemSettings', icon: 'sliders' },
+      { path: '/admin/system/users', title: 'layout.menu.users', icon: 'ri:group-line' },
+      { path: '/admin/system/notices', title: 'layout.menu.notices', icon: 'ri:notification-4-line' },
+      { path: '/admin/system/departments', title: 'layout.menu.departments', icon: 'ri:organization-chart' },
+      { path: '/admin/system/roles', title: 'layout.menu.roles', icon: 'ri:user-settings-line' },
+      { path: '/admin/system/rules', title: 'layout.menu.rules', icon: 'ri:menu-line' },
+      { path: '/admin/system/languages', title: 'layout.menu.languages', icon: 'ri:translate-2' },
+      { path: '/admin/system/settings', title: 'layout.menu.systemSettings', icon: 'ri:equalizer-line' },
     ],
   },
   {
     path: '#group-monitor',
     title: 'layout.menu.monitor',
-    icon: 'monitor',
+    icon: 'ri:computer-line',
     children: [
-      { path: '/admin/monitor/online', title: 'layout.menu.onlineUsers', icon: 'monitor' },
-      { path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'file' },
+      { path: '/admin/monitor/online', title: 'layout.menu.onlineUsers', icon: 'ri:computer-line' },
+      { path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'ri:file-text-line' },
     ],
   },
   // 个人中心**刻意不在菜单里**：它是「我是谁」的页面，入口只在右上角用户下拉框
@@ -145,7 +145,7 @@ export const MENU_LIST: readonly NomiMenuItem[] = [
  * 否则接口下发的菜单里又会冒出一个「个人中心」。
  */
 export const HIDDEN_MENU_LIST: readonly NomiMenuItem[] = [
-  { path: '/admin/profile', title: 'layout.menu.profile', icon: 'user' },
+  { path: '/admin/profile', title: 'layout.menu.profile', icon: 'ri:user-line' },
 ];
 
 /** 菜单扁平表：面包屑、标签栏、全局搜索都从这里查，避免各自递归一遍。 */

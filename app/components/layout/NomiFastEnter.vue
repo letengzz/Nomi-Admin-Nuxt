@@ -6,7 +6,7 @@
  */
 import { computed } from 'vue';
 import { ElPopover } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { useMenuStore } from '../../stores/menu';
 
 const { t } = useI18n();
@@ -40,7 +40,7 @@ async function go(path: string): Promise<void> {
           class="nomi-fast-item"
           @click="go(item.path)"
         >
-          <span class="nomi-fast-icon"><NomiIcon :name="item.icon" :size="18" /></span>
+          <span class="nomi-fast-icon"><NomiIcon :icon="item.icon" :size="18" /></span>
           <span class="nomi-fast-label">{{ menuTitle(item.title) }}</span>
         </button>
       </div>

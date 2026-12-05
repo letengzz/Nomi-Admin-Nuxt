@@ -15,7 +15,7 @@
  */
 import { computed, ref } from 'vue';
 import { ElTag } from 'element-plus';
-import NomiIcon from '../../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 import { fetchNoticeById } from '../../../services/permission';
 import type { NoticeCategory, NoticeItem } from '../../../types/permission';
 import { formatDateTime } from '../../../utils/format';
@@ -70,7 +70,7 @@ void load();
   <div class="notice-detail-page">
     <div class="nomi-page-toolbar nomi-page-toolbar--end">
       <NuxtLink :to="localePath('/admin/system/notices')" class="nomi-btn">
-        <NomiIcon name="arrow-left" :size="15" />{{ t('auth.notice.detail.gone') }}
+        <NomiIcon icon="ri:arrow-left-line" :size="15" />{{ t('auth.notice.detail.gone') }}
       </NuxtLink>
     </div>
 
@@ -99,7 +99,7 @@ void load();
       </template>
 
       <div v-else-if="!loading" class="notice-detail-empty">
-        <NomiIcon name="notice" :size="36" />
+        <NomiIcon icon="ri:notification-4-line" :size="36" />
         <p>{{ error || t('auth.notice.detail.notFound') }}</p>
       </div>
     </section>

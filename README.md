@@ -18,7 +18,7 @@ Element Plus、Pinia、VueUse、UnoCSS、Sass、国际化、SEO 以及代码质�
 | 组合式工具 | VueUse                                  | 常用浏览器与响应式工具函数                 |
 | 样式方案   | UnoCSS、Sass、CSS Variables             | 原子化样式、设计令牌与主题扩展             |
 | 国际化     | Nuxt i18n                               | 中文、英文语言资源与路由前缀               |
-| 图标与图片 | Nuxt Icon、Nuxt Image                   | 图标按需使用与图片优化                     |
+| 图标与图片 | Nuxt Icon + Remix Icon（离线打包）、Nuxt Image | 图标统一出口、构建期打包、图片优化         |
 | SEO        | Nuxt SEO                                | 站点信息、canonical、sitemap 等能力        |
 | 工程规范   | ESLint、Prettier、Stylelint             | 代码检查、格式统一与样式检查               |
 | 测试       | Vitest、Vue Test Utils、Nuxt Test Utils | 单元测试、组件测试与 Nuxt 运行时测试       |
@@ -377,6 +377,19 @@ UnoCSS → tokens.scss → base.css → Element Plus
 3. 保持各语言文件的 key 结构一致。
 
 当前策略为 `prefix_except_default`：中文路径不带前缀，英文路径使用 `/en`。
+
+### 图标
+
+图标统一走 `NomiIcon`（唯一出口，包 `@nuxt/icon`），命名使用 Iconify 协议 `ri:*`（Remix Icon），
+构建期离线打包、不请求 CDN。完整规范（尺寸档位、语义对照表、例外清单、迁移说明）见
+[`docs/图标系统.md`](docs/图标系统.md)。
+
+```vue
+<NomiIcon icon="ri:home-4-line" :size="20" />
+<NomiIconButton icon="ri:refresh-line" :label="t('layout.header.refresh')" @click="refresh" />
+```
+
+`test/icon-system.spec.ts` 会校验图标名是否真实存在、是否有人绕过出口直接依赖 Iconify。
 
 ## 测试约定
 

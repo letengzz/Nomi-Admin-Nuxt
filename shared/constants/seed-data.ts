@@ -32,21 +32,21 @@ export interface RuleSeed {
  * 所以系统管理下的四件事要显式给权重，否则只能按 id 撞运气。
  */
 export const SEED_RULES: readonly RuleSeed[] = [
-  { id: 1, pid: 0, type: 'menu', name: 'dashboard', path: '/admin', title: 'layout.menu.dashboard', icon: 'dashboard', weigh: 100 },
-  { id: 2, pid: 0, type: 'menu', name: 'analytics', path: '/admin/analytics', title: 'layout.menu.analytics', icon: 'chart', weigh: 90 },
+  { id: 1, pid: 0, type: 'menu', name: 'dashboard', path: '/admin', title: 'layout.menu.dashboard', icon: 'ri:dashboard-line', weigh: 100 },
+  { id: 2, pid: 0, type: 'menu', name: 'analytics', path: '/admin/analytics', title: 'layout.menu.analytics', icon: 'ri:bar-chart-line', weigh: 90 },
 
-  { id: 3, pid: 0, type: 'menu_dir', name: 'business', path: '#group-business', title: 'layout.menu.business', icon: 'grid', weigh: 80 },
-  { id: 9, pid: 3, type: 'menu', name: 'business/orders', path: '/admin/orders', title: 'layout.menu.orders', icon: 'orders' },
+  { id: 3, pid: 0, type: 'menu_dir', name: 'business', path: '#group-business', title: 'layout.menu.business', icon: 'ri:layout-grid-line', weigh: 80 },
+  { id: 9, pid: 3, type: 'menu', name: 'business/orders', path: '/admin/orders', title: 'layout.menu.orders', icon: 'ri:file-list-3-line' },
   { id: 10, pid: 9, type: 'button', name: 'business/orders/index', path: '', title: 'auth.action.view' },
   { id: 11, pid: 9, type: 'button', name: 'business/orders/add', path: '', title: 'auth.action.add' },
   { id: 12, pid: 9, type: 'button', name: 'business/orders/edit', path: '', title: 'auth.action.edit' },
   { id: 13, pid: 9, type: 'button', name: 'business/orders/del', path: '', title: 'auth.action.delete' },
-  { id: 14, pid: 3, type: 'menu', name: 'business/orderDetail', path: '/admin/orders/detail', title: 'layout.menu.orderDetail', icon: 'file' },
+  { id: 14, pid: 3, type: 'menu', name: 'business/orderDetail', path: '/admin/orders/detail', title: 'layout.menu.orderDetail', icon: 'ri:file-text-line' },
 
-  { id: 15, pid: 0, type: 'menu_dir', name: 'system', path: '#group-system', title: 'layout.menu.system', icon: 'settings', weigh: 70 },
+  { id: 15, pid: 0, type: 'menu_dir', name: 'system', path: '#group-system', title: 'layout.menu.system', icon: 'ri:settings-3-line', weigh: 70 },
 
   // 用户管理（id 4-8 沿用旧节点，避免已有安装升级时角色授权指向空 id）
-  { id: 4, pid: 15, type: 'menu', name: 'system/user', path: '/admin/system/users', title: 'layout.menu.users', icon: 'users', weigh: 60 },
+  { id: 4, pid: 15, type: 'menu', name: 'system/user', path: '/admin/system/users', title: 'layout.menu.users', icon: 'ri:group-line', weigh: 60 },
   { id: 5, pid: 4, type: 'button', name: 'system/user/index', path: '', title: 'auth.action.view' },
   { id: 6, pid: 4, type: 'button', name: 'system/user/add', path: '', title: 'auth.action.add' },
   { id: 7, pid: 4, type: 'button', name: 'system/user/edit', path: '', title: 'auth.action.edit' },
@@ -55,27 +55,27 @@ export const SEED_RULES: readonly RuleSeed[] = [
   { id: 41, pid: 4, type: 'button', name: 'system/user/resetPwd', path: '', title: 'auth.action.resetPwd' },
 
   // 部门管理
-  { id: 42, pid: 15, type: 'menu', name: 'system/department', path: '/admin/system/departments', title: 'layout.menu.departments', icon: 'department', weigh: 50 },
+  { id: 42, pid: 15, type: 'menu', name: 'system/department', path: '/admin/system/departments', title: 'layout.menu.departments', icon: 'ri:organization-chart', weigh: 50 },
   { id: 43, pid: 42, type: 'button', name: 'system/department/index', path: '', title: 'auth.action.view' },
   { id: 44, pid: 42, type: 'button', name: 'system/department/add', path: '', title: 'auth.action.add' },
   { id: 45, pid: 42, type: 'button', name: 'system/department/edit', path: '', title: 'auth.action.edit' },
   { id: 46, pid: 42, type: 'button', name: 'system/department/del', path: '', title: 'auth.action.delete' },
 
   // 通知公告：字段口径见 announcement 表；权重落在用户(60)与部门(50)之间
-  { id: 64, pid: 15, type: 'menu', name: 'system/notice', path: '/admin/system/notices', title: 'layout.menu.notices', icon: 'notice', weigh: 55 },
+  { id: 64, pid: 15, type: 'menu', name: 'system/notice', path: '/admin/system/notices', title: 'layout.menu.notices', icon: 'ri:notification-4-line', weigh: 55 },
   { id: 65, pid: 64, type: 'button', name: 'system/notice/index', path: '', title: 'auth.action.view' },
   { id: 66, pid: 64, type: 'button', name: 'system/notice/add', path: '', title: 'auth.action.add' },
   { id: 67, pid: 64, type: 'button', name: 'system/notice/edit', path: '', title: 'auth.action.edit' },
   { id: 68, pid: 64, type: 'button', name: 'system/notice/del', path: '', title: 'auth.action.delete' },
 
   // 角色管理（路由是 /admin/system/roles，节点名沿用 system/role）
-  { id: 19, pid: 15, type: 'menu', name: 'system/role', path: '/admin/system/roles', title: 'layout.menu.roles', icon: 'role', weigh: 40 },
+  { id: 19, pid: 15, type: 'menu', name: 'system/role', path: '/admin/system/roles', title: 'layout.menu.roles', icon: 'ri:user-settings-line', weigh: 40 },
   { id: 20, pid: 19, type: 'button', name: 'system/role/index', path: '', title: 'auth.action.view' },
   { id: 21, pid: 19, type: 'button', name: 'system/role/add', path: '', title: 'auth.action.add' },
   { id: 22, pid: 19, type: 'button', name: 'system/role/edit', path: '', title: 'auth.action.edit' },
   { id: 23, pid: 19, type: 'button', name: 'system/role/del', path: '', title: 'auth.action.delete' },
 
-  { id: 29, pid: 15, type: 'menu', name: 'system/rule', path: '/admin/system/rules', title: 'layout.menu.rules', icon: 'menu', weigh: 30 },
+  { id: 29, pid: 15, type: 'menu', name: 'system/rule', path: '/admin/system/rules', title: 'layout.menu.rules', icon: 'ri:menu-line', weigh: 30 },
   { id: 30, pid: 29, type: 'button', name: 'system/rule/index', path: '', title: 'auth.action.view' },
   { id: 31, pid: 29, type: 'button', name: 'system/rule/add', path: '', title: 'auth.action.add' },
   { id: 32, pid: 29, type: 'button', name: 'system/rule/edit', path: '', title: 'auth.action.edit' },
@@ -84,25 +84,25 @@ export const SEED_RULES: readonly RuleSeed[] = [
 
   // 系统监控：独立分组。系统日志沿用旧的 system/log 节点（id 35/36），
   // 只换父级与路径，权限标识不变，已有角色授权与接口验权都不用动。
-  { id: 60, pid: 0, type: 'menu_dir', name: 'monitor', path: '#group-monitor', title: 'layout.menu.monitor', icon: 'monitor', weigh: 65 },
-  { id: 61, pid: 60, type: 'menu', name: 'monitor/online', path: '/admin/monitor/online', title: 'layout.menu.onlineUsers', icon: 'monitor', weigh: 60 },
+  { id: 60, pid: 0, type: 'menu_dir', name: 'monitor', path: '#group-monitor', title: 'layout.menu.monitor', icon: 'ri:computer-line', weigh: 65 },
+  { id: 61, pid: 60, type: 'menu', name: 'monitor/online', path: '/admin/monitor/online', title: 'layout.menu.onlineUsers', icon: 'ri:computer-line', weigh: 60 },
   { id: 62, pid: 61, type: 'button', name: 'monitor/online/index', path: '', title: 'auth.action.view' },
   { id: 63, pid: 61, type: 'button', name: 'monitor/online/kick', path: '', title: 'monitor.online.kick' },
-  { id: 35, pid: 60, type: 'menu', name: 'system/log', path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'file', weigh: 50 },
+  { id: 35, pid: 60, type: 'menu', name: 'system/log', path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'ri:file-text-line', weigh: 50 },
   { id: 36, pid: 35, type: 'button', name: 'system/log/index', path: '', title: 'auth.action.view' },
 
   // 语言管理：菜单权重落在日志(20)与设置(10)之间
-  { id: 47, pid: 15, type: 'menu', name: 'system/language', path: '/admin/system/languages', title: 'layout.menu.languages', icon: 'language', weigh: 15 },
+  { id: 47, pid: 15, type: 'menu', name: 'system/language', path: '/admin/system/languages', title: 'layout.menu.languages', icon: 'ri:translate-2', weigh: 15 },
   { id: 48, pid: 47, type: 'button', name: 'system/language/index', path: '', title: 'auth.action.view' },
   { id: 49, pid: 47, type: 'button', name: 'system/language/add', path: '', title: 'auth.action.add' },
   { id: 50, pid: 47, type: 'button', name: 'system/language/edit', path: '', title: 'auth.action.edit' },
   { id: 51, pid: 47, type: 'button', name: 'system/language/del', path: '', title: 'auth.action.delete' },
 
-  { id: 16, pid: 15, type: 'menu', name: 'system/settings', path: '/admin/system/settings', title: 'layout.menu.systemSettings', icon: 'sliders', weigh: 10 },
+  { id: 16, pid: 15, type: 'menu', name: 'system/settings', path: '/admin/system/settings', title: 'layout.menu.systemSettings', icon: 'ri:equalizer-line', weigh: 10 },
   { id: 17, pid: 16, type: 'button', name: 'system/settings/index', path: '', title: 'auth.action.view' },
   { id: 18, pid: 16, type: 'button', name: 'system/settings/edit', path: '', title: 'auth.action.edit' },
 
-  { id: 37, pid: 0, type: 'menu', name: 'system/profile', path: '/admin/profile', title: 'layout.menu.profile', icon: 'user', weigh: 60 },
+  { id: 37, pid: 0, type: 'menu', name: 'system/profile', path: '/admin/profile', title: 'layout.menu.profile', icon: 'ri:user-line', weigh: 60 },
   { id: 38, pid: 37, type: 'button', name: 'system/profile/index', path: '', title: 'auth.action.view' },
   { id: 39, pid: 37, type: 'button', name: 'system/profile/edit', path: '', title: 'auth.action.edit' },
 ];

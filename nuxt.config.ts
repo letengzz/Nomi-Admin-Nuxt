@@ -103,6 +103,27 @@ export default defineNuxtConfig({
     url: process.env.NUXT_SITE_URL || 'https://example.com',
     name: 'Nomi Admin',
   },
+
+  /**
+   * 图标系统：单一图标集 Remix Icon（`ri:*`），构建期离线打包。
+   *
+   * 为什么这三行必须写：
+   *   · 默认的 @nuxt/icon 走 Iconify 远程 API —— 断网 / 内网 / 静态托管上图标会整片空白，
+   *     而本项目的演示站正好是纯静态产物；
+   *   · 业务图标名来自数据库（菜单表 icon 字段），无法被「扫源码」完全覆盖，
+   *     所以服务端保留完整 ri 集合，客户端再按源码扫描结果打子集；
+   *   · fallbackToApi 关掉，任何越界图标名宁可空着并在开发期告警，也不偷偷发外网请求。
+   */
+  icon: {
+    mode: 'svg',
+    provider: 'server',
+    serverBundle: 'local',
+    clientBundle: { scan: true, sizeLimitKb: 512 },
+    fallbackToApi: false,
+    // 菜单里出现的图标都写在 shared/constants/seed-data.ts，扫描器会带上；
+    // 这里额外兜一层，避免扫描规则变化时演示站丢图标。
+    collections: ['ri'],
+  },
   robots: {
     // 子路径部署（Pages 项目页 /<repo>/）时不生成 robots.txt：爬虫只认域名根
     // 下的那一份，写在子目录里等于没写，@nuxtjs/seo 也会直接报错拒绝生成。

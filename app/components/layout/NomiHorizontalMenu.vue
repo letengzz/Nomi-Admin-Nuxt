@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import type { NomiMenuItem } from '../../constants/layout';
 import { normalizeMenuPath } from '../../utils/path';
 
@@ -34,9 +34,9 @@ function isActive(menu: NomiMenuItem): boolean {
     <template v-for="menu in list" :key="menu.path">
       <ElDropdown v-if="menu.children?.length" trigger="hover" placement="bottom-start">
         <button type="button" class="nomi-horizontal-item" :class="{ 'is-active': isActive(menu) }">
-          <NomiIcon :name="menu.icon" :size="17" />
+          <NomiIcon :icon="menu.icon" :size="17" />
           <span>{{ menuTitle(menu.title) }}</span>
-          <NomiIcon name="chevron-down" :size="14" class="nomi-horizontal-caret" />
+          <NomiIcon icon="ri:arrow-down-s-line" :size="14" class="nomi-horizontal-caret" />
         </button>
         <template #dropdown>
           <ElDropdownMenu>
@@ -46,7 +46,7 @@ function isActive(menu: NomiMenuItem): boolean {
               :class="{ 'is-current': menuPath === child.path }"
               @click="go(child.path)"
             >
-              <NomiIcon :name="child.icon" :size="15" />
+              <NomiIcon :icon="child.icon" :size="15" />
               <span>{{ menuTitle(child.title) }}</span>
             </ElDropdownItem>
           </ElDropdownMenu>
@@ -60,7 +60,7 @@ function isActive(menu: NomiMenuItem): boolean {
         :class="{ 'is-active': isActive(menu) }"
         @click="go(menu.path)"
       >
-        <NomiIcon :name="menu.icon" :size="17" />
+        <NomiIcon :icon="menu.icon" :size="17" />
         <span>{{ menuTitle(menu.title) }}</span>
       </button>
     </template>

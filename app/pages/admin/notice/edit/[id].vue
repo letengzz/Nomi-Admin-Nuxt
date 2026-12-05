@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import { ElButton } from 'element-plus';
-import NomiIcon from '../../../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../../../components/base/NomiIcon.vue';
 import NomiNoticeForm from '../../../../components/base/NomiNoticeForm.vue';
 
 definePageMeta({ layout: 'admin', keepalive: false, activePath: '/admin/system/notices' });
@@ -33,7 +33,7 @@ async function onSaved(): Promise<void> {
   <div class="notice-form-page">
     <div class="nomi-page-toolbar nomi-page-toolbar--end">
       <NuxtLink :to="localePath('/admin/system/notices')" class="nomi-btn">
-        <NomiIcon name="arrow-left" :size="15" />{{ t('auth.notice.detail.gone') }}
+        <NomiIcon icon="ri:arrow-left-line" :size="15" />{{ t('auth.notice.detail.gone') }}
       </NuxtLink>
     </div>
 

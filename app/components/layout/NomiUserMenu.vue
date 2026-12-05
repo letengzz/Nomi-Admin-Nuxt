@@ -4,7 +4,7 @@
  * 顶栏里唯一无条件显示的组件（身份入口不该被软开关关掉）。
  */
 import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import { logoutAdmin } from '../../services/permission';
 import { usePermissionStore } from '../../stores/permission';
 import { useUserStore } from '../../stores/user';
@@ -37,20 +37,20 @@ async function handleCommand(command: string): Promise<void> {
     <button type="button" class="nomi-user-trigger">
       <span class="nomi-avatar">N</span>
       <span class="nomi-user-name">{{ displayName }}</span>
-      <NomiIcon name="chevron-down" :size="14" />
+      <NomiIcon icon="ri:arrow-down-s-line" :size="14" />
     </button>
     <template #dropdown>
       <ElDropdownMenu>
         <ElDropdownItem command="profile">
-          <NomiIcon name="user" :size="15" />
+          <NomiIcon icon="ri:user-line" :size="15" />
           <span>{{ t('layout.user.profile') }}</span>
         </ElDropdownItem>
         <ElDropdownItem command="settings">
-          <NomiIcon name="settings" :size="15" />
+          <NomiIcon icon="ri:settings-3-line" :size="15" />
           <span>{{ t('layout.user.settings') }}</span>
         </ElDropdownItem>
         <ElDropdownItem command="logout" divided>
-          <NomiIcon name="logout" :size="15" />
+          <NomiIcon icon="ri:logout-box-r-line" :size="15" />
           <span>{{ t('layout.user.logout') }}</span>
         </ElDropdownItem>
       </ElDropdownMenu>

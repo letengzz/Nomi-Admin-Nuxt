@@ -43,6 +43,7 @@ import {
   type FormRules,
   type UploadFile,
 } from 'element-plus';
+import NomiIcon from '../../../components/base/NomiIcon.vue';
 import NomiFieldTip from '../../../components/layout/NomiFieldTip.vue';
 import NomiSpinner from '../../../components/layout/NomiSpinner.vue';
 import { useFillTable } from '../../../composables/useFillTable';
@@ -1497,10 +1498,7 @@ onMounted(() => {
             :on-change="onImportFileChange"
           >
             <div class="upload-inner">
-              <svg class="upload-icon" viewBox="0 0 48 48" aria-hidden="true">
-                <path d="M24 31V12m0 0-7.5 7.5M24 12l7.5 7.5" />
-                <path d="M9 31v4.5A4.5 4.5 0 0 0 13.5 40h21a4.5 4.5 0 0 0 4.5-4.5V31" />
-              </svg>
+              <NomiIcon icon="ri:upload-cloud-2-line" :size="34" class="upload-icon" />
               <p class="upload-text">{{ t('auth.user.uploadHint') }}</p>
               <p class="upload-sub">{{ t('auth.user.uploadFormats') }}</p>
             </div>
@@ -2174,14 +2172,9 @@ onMounted(() => {
   gap: 2px;
 }
 
+/* 尺寸由 NomiIcon 的 size 决定，这里只管颜色：Iconify 的描边走 currentColor。 */
 .upload-icon {
-  width: 34px;
-  height: 34px;
-  fill: none;
-  stroke: var(--el-color-primary);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  color: var(--el-color-primary);
 }
 
 .upload-text {

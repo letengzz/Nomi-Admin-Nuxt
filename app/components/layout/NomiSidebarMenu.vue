@@ -12,7 +12,7 @@
 import { computed } from 'vue';
 import { ElMenu, ElScrollbar, ElTooltip } from 'element-plus';
 import { useWindowSize } from '@vueuse/core';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import NomiIconButton from './NomiIconButton.vue';
 import NomiLogo from './NomiLogo.vue';
 import NomiSidebarSubmenu from './NomiSidebarSubmenu.vue';
@@ -117,7 +117,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
                 :style="{ height: showText ? '60px' : '46px' }"
                 @click="jumpToFirst(menu)"
               >
-                <NomiIcon :name="menu.icon" :size="20" />
+                <NomiIcon :icon="menu.icon" :size="20" />
                 <span v-if="showText">{{ menuTitle(menu.title) }}</span>
               </button>
             </ElTooltip>
@@ -127,7 +127,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
 
       <NomiIconButton
         class="nomi-dual-switch"
-        icon="switch"
+        icon="ri:arrow-left-right-line"
         :label="t('layout.sidebar.switchMode')"
         @click="toggleDualText"
       />
@@ -155,7 +155,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
         <NomiIconButton
           v-if="isMobileScreen"
           class="nomi-sidebar-close"
-          icon="close"
+          icon="ri:close-line"
           :label="t('layout.sidebar.close')"
           @click.stop="layout.setMenuOpen(false)"
         />
@@ -187,7 +187,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
         :aria-label="t('layout.sidebar.toggle')"
         @click="toggleMenu"
       >
-        <NomiIcon :name="layout.state.menuOpen ? 'chevron-left' : 'chevron-right'" :size="16" />
+        <NomiIcon :icon="layout.state.menuOpen ? 'ri:arrow-left-s-line' : 'ri:arrow-right-s-line'" :size="16" />
       </button>
     </div>
 

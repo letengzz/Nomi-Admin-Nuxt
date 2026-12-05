@@ -6,7 +6,7 @@
  * 第 1.2 节「三层壳」里的第三个 RouterView 渲染的真正业务页面。
  */
 import { computed } from 'vue';
-import NomiIcon from '../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../components/base/NomiIcon.vue';
 
 definePageMeta({ layout: 'admin', keepalive: true });
 defineOptions({ name: 'NomiAdminDashboard' });
@@ -31,10 +31,10 @@ const today = computed(() =>
 );
 
 const stats = [
-  { key: 'revenue', icon: 'wallet', value: '¥128,430', trend: '+12.5%', up: true },
-  { key: 'users', icon: 'users', value: '8,942', trend: '+8.2%', up: true },
-  { key: 'orders', icon: 'orders', value: '1,284', trend: '-2.1%', up: false },
-  { key: 'conversion', icon: 'trending', value: '68.4%', trend: '+4.3%', up: true },
+  { key: 'revenue', icon: 'ri:wallet-3-line', value: '¥128,430', trend: '+12.5%', up: true },
+  { key: 'users', icon: 'ri:group-line', value: '8,942', trend: '+8.2%', up: true },
+  { key: 'orders', icon: 'ri:file-list-3-line', value: '1,284', trend: '-2.1%', up: false },
+  { key: 'conversion', icon: 'ri:line-chart-line', value: '68.4%', trend: '+4.3%', up: true },
 ] as const;
 
 const sources = [
@@ -53,10 +53,10 @@ const orders = [
 ] as const;
 
 const todos = [
-  { icon: 'orders', key: 'todo1', tag: 'urgent' },
-  { icon: 'users', key: 'todo2', tag: 'normal' },
-  { icon: 'shield', key: 'todo3', tag: 'normal' },
-  { icon: 'sparkles', key: 'todo4', tag: 'done' },
+  { icon: 'ri:file-list-3-line', key: 'todo1', tag: 'urgent' },
+  { icon: 'ri:group-line', key: 'todo2', tag: 'normal' },
+  { icon: 'ri:shield-check-line', key: 'todo3', tag: 'normal' },
+  { icon: 'ri:magic-line', key: 'todo4', tag: 'done' },
 ] as const;
 </script>
 
@@ -69,11 +69,11 @@ const todos = [
       </div>
       <div class="nomi-page-actions">
         <button type="button" class="nomi-btn" @click="openReport">
-          <NomiIcon name="chart" :size="16" />
+          <NomiIcon icon="ri:bar-chart-line" :size="16" />
           {{ t('layout.dashboard.report') }}
         </button>
         <NuxtLink to="/admin/orders" class="nomi-btn nomi-btn--primary">
-          <NomiIcon name="plus" :size="16" />
+          <NomiIcon icon="ri:add-line" :size="16" />
           {{ t('layout.dashboard.newOrder') }}
         </NuxtLink>
       </div>
@@ -83,7 +83,7 @@ const todos = [
       <div v-for="stat in stats" :key="stat.key" class="page-content nomi-stat">
         <div class="nomi-stat-top">
           <span class="nomi-stat-label">{{ t(`layout.dashboard.stats.${stat.key}`) }}</span>
-          <span class="nomi-stat-icon"><NomiIcon :name="stat.icon" :size="19" /></span>
+          <span class="nomi-stat-icon"><NomiIcon :icon="stat.icon" :size="19" /></span>
         </div>
         <strong class="nomi-stat-value">{{ stat.value }}</strong>
         <div class="nomi-stat-foot">
@@ -183,7 +183,7 @@ const todos = [
         </div>
         <div class="nomi-list">
           <div v-for="todo in todos" :key="todo.key" class="nomi-list-item nomi-todo">
-            <span class="nomi-todo-icon"><NomiIcon :name="todo.icon" :size="16" /></span>
+            <span class="nomi-todo-icon"><NomiIcon :icon="todo.icon" :size="16" /></span>
             <span>{{ t(`layout.dashboard.${todo.key}`) }}</span>
             <span class="nomi-tag" :class="`nomi-tag--${todo.tag === 'urgent' ? 'warn' : todo.tag === 'done' ? 'success' : 'primary'}`">
               {{ t(`layout.dashboard.tag.${todo.tag}`) }}

@@ -12,7 +12,7 @@
 import { computed, ref } from 'vue';
 import { ElDrawer, ElOption, ElSelect, ElSlider, ElSwitch } from 'element-plus';
 import { useWindowSize } from '@vueuse/core';
-import NomiIcon from './NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import {
   ContainerWidthEnum,
   MENU_THEME_CHOICES,
@@ -51,14 +51,14 @@ const layoutOptions: { value: MenuType; label: string; shape: string }[] = [
 ];
 
 const themeModes = [
-  { value: 'light', label: 'layout.setting.themeMode.light', icon: 'sun' },
-  { value: 'dark', label: 'layout.setting.themeMode.dark', icon: 'moon' },
-  { value: 'auto', label: 'layout.setting.themeMode.auto', icon: 'monitor' },
+  { value: 'light', label: 'layout.setting.themeMode.light', icon: 'ri:sun-line' },
+  { value: 'dark', label: 'layout.setting.themeMode.dark', icon: 'ri:moon-line' },
+  { value: 'auto', label: 'layout.setting.themeMode.auto', icon: 'ri:computer-line' },
 ] as const;
 
 const containerOptions = [
-  { value: ContainerWidthEnum.FULL, label: 'layout.setting.container.full', icon: 'monitor' },
-  { value: ContainerWidthEnum.BOXED, label: 'layout.setting.container.boxed', icon: 'mobile' },
+  { value: ContainerWidthEnum.FULL, label: 'layout.setting.container.full', icon: 'ri:computer-line' },
+  { value: ContainerWidthEnum.BOXED, label: 'layout.setting.container.boxed', icon: 'ri:smartphone-line' },
 ] as const;
 
 const tabStyleOptions = [
@@ -124,7 +124,7 @@ function reset(anchor?: unknown): void {
           <p>{{ t('layout.setting.subtitle') }}</p>
         </div>
         <button type="button" class="nomi-settings-close" @click="showDrawer = false">
-          <NomiIcon name="close" :size="18" />
+          <NomiIcon icon="ri:close-line" :size="18" />
         </button>
       </div>
 
@@ -139,7 +139,7 @@ function reset(anchor?: unknown): void {
             :class="{ 'is-active': setting.colorMode === mode.value }"
             @click="setting.setColorMode(mode.value, $event.currentTarget)"
           >
-            <NomiIcon :name="mode.icon" :size="18" />
+            <NomiIcon :icon="mode.icon" :size="18" />
             <span>{{ t(mode.label) }}</span>
           </button>
         </div>
@@ -158,7 +158,7 @@ function reset(anchor?: unknown): void {
             :aria-label="color"
             @click="setting.setThemeColor(color)"
           >
-            <NomiIcon v-if="setting.themeColor === color" name="check" :size="14" />
+            <NomiIcon v-if="setting.themeColor === color" icon="ri:check-line" :size="14" />
           </button>
         </div>
       </section>
@@ -221,7 +221,7 @@ function reset(anchor?: unknown): void {
             :class="{ 'is-active': layout.state.containerWidth === option.value }"
             @click="layout.patch({ containerWidth: option.value })"
           >
-            <NomiIcon :name="option.icon" :size="15" />
+            <NomiIcon :icon="option.icon" :size="15" />
             {{ t(option.label) }}
           </button>
         </div>
@@ -323,7 +323,7 @@ function reset(anchor?: unknown): void {
       </section>
 
       <button type="button" class="nomi-setting-reset" @click="reset($event.currentTarget)">
-        <NomiIcon name="reset" :size="16" />
+        <NomiIcon icon="ri:restart-line" :size="16" />
         {{ t('layout.setting.reset') }}
       </button>
     </div>

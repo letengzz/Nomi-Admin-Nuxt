@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@element-plus/nuxt": "^1.1.5",
+    "@iconify-json/ri": "^1.2.10",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.3.4",
     "@types/sanitize-html": "^2.16.2",

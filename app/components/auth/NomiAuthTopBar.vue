@@ -6,7 +6,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus';
 import { THEME_COLORS } from '../../utils/theme';
-import NomiIcon from '../layout/NomiIcon.vue';
+import NomiIcon from '../base/NomiIcon.vue';
 import NomiLogo from '../layout/NomiLogo.vue';
 import { useSettingStore } from '../../stores/setting';
 import { useSiteStore } from '../../stores/site';
@@ -68,24 +68,11 @@ function changeThemeColor(color: string): void {
             :aria-label="`${t('login.theme.palette')}: ${color}`"
             @click="changeThemeColor(color)"
           >
-            <svg v-if="color === currentColor" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <NomiIcon v-if="color === currentColor" icon="ri:check-line" :size="14" class="palette-check" />
           </button>
         </div>
         <button type="button" class="tool-btn" :aria-label="t('login.theme.palette')">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-2.9h1.4A3.5 3.5 0 0 0 21 11.3C20.6 6.8 16.8 3 12 3z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linejoin="round"
-            />
-            <circle cx="7.5" cy="11" r="1.2" fill="currentColor" />
-            <circle cx="10" cy="7.5" r="1.2" fill="currentColor" />
-            <circle cx="15" cy="7.5" r="1.2" fill="currentColor" />
-          </svg>
+          <NomiIcon icon="ri:palette-line" :size="20" />
         </button>
       </div>
 
@@ -96,7 +83,7 @@ function changeThemeColor(color: string): void {
           :class="{ 'is-active': languageOpen }"
           :aria-label="t('login.theme.language')"
         >
-          <NomiIcon name="translate" :size="20" />
+          <NomiIcon icon="ri:translate" :size="20" />
         </button>
         <template #dropdown>
           <ElDropdownMenu>
@@ -108,13 +95,7 @@ function changeThemeColor(color: string): void {
       </ElDropdown>
 
       <button type="button" class="tool-btn" :aria-label="t('login.theme.dark')" @click="setting.toggleDark($event.currentTarget)">
-        <svg v-if="isDark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-        <svg v-else viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path d="M20 14.4A8.5 8.5 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-        </svg>
+        <NomiIcon :icon="isDark ? 'ri:sun-line' : 'ri:moon-line'" :size="20" />
       </button>
     </div>
   </div>
@@ -234,6 +215,11 @@ function changeThemeColor(color: string): void {
 
 .palette-dot:hover {
   transform: scale(1.15);
+}
+
+/* 选中色块上的白色对勾：颜色来自色块本身，图标只负责形状。 */
+.palette-check {
+  color: #fff;
 }
 
 @media (max-width: 1180px) {

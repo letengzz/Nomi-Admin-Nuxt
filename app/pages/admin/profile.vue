@@ -25,7 +25,7 @@ import {
   type FormItemRule,
   type FormRules,
 } from 'element-plus';
-import NomiIcon from '../../components/layout/NomiIcon.vue';
+import NomiIcon from '../../components/base/NomiIcon.vue';
 import NomiSpinner from '../../components/layout/NomiSpinner.vue';
 import { usePermissionStore } from '../../stores/permission';
 import {
@@ -141,7 +141,7 @@ const securityRows = computed<SecurityRow[]>(() => {
   return [
     {
       key: 'mobile',
-      icon: 'mobile',
+      icon: 'ri:smartphone-line',
       title: t('layout.profile.securityMobile'),
       bound: Boolean(data?.security.mobile),
       detail: data?.mobile ? maskMobile(data.mobile) : t('layout.profile.unset'),
@@ -149,7 +149,7 @@ const securityRows = computed<SecurityRow[]>(() => {
     },
     {
       key: 'email',
-      icon: 'mail',
+      icon: 'ri:mail-line',
       title: t('layout.profile.securityEmail'),
       bound: Boolean(data?.security.email),
       detail: data?.email ? maskEmail(data.email) : t('layout.profile.unset'),
@@ -157,7 +157,7 @@ const securityRows = computed<SecurityRow[]>(() => {
     },
     {
       key: 'password',
-      icon: 'lock',
+      icon: 'ri:lock-line',
       title: t('layout.profile.loginPassword'),
       bound: Boolean(data?.security.password),
       detail: '',
@@ -338,7 +338,7 @@ function bindThirdParty(): void {
       <!-- 初始口令未改：横幅 + 自动弹窗之外再给一个常驻入口。
            用户关掉弹窗后，至少要能一眼看到「为什么别的菜单都点不动」。 -->
       <div v-if="profile.mustChangePassword" class="profile-alert" role="alert">
-        <NomiIcon name="shield" :size="16" />
+        <NomiIcon icon="ri:shield-check-line" :size="16" />
         <p>{{ t('layout.profile.passwordRequired') }}</p>
         <button type="button" class="nomi-btn" @click="openDialog('password')">
           {{ t('layout.profile.modify') }}
@@ -367,7 +367,7 @@ function bindThirdParty(): void {
           <div class="profile-divider" />
 
           <h2 class="profile-section-title">
-            <NomiIcon name="user" :size="15" />
+            <NomiIcon icon="ri:user-line" :size="15" />
             <span>{{ t('layout.profile.basicInfo') }}</span>
           </h2>
           <dl class="profile-info">
@@ -383,21 +383,21 @@ function bindThirdParty(): void {
       <div class="profile-side">
         <section class="page-content">
           <h2 class="profile-section-title">
-            <NomiIcon name="shield" :size="15" />
+            <NomiIcon icon="ri:shield-check-line" :size="15" />
             <span>{{ t('layout.profile.security') }}</span>
           </h2>
 
           <div class="security-list">
             <div v-for="row in securityRows" :key="row.key" class="security-row">
               <span class="security-icon">
-                <NomiIcon :name="row.icon" :size="17" />
+                <NomiIcon :icon="row.icon" :size="17" />
               </span>
               <div class="security-main">
                 <div class="security-head">
                   <strong>{{ row.title }}</strong>
                   <span class="security-badge" :class="row.bound ? 'is-on' : 'is-off'">
-                    <NomiIcon v-if="row.bound" name="check" :size="11" :stroke-width="2.4" />
-                    <NomiIcon v-else name="info" :size="11" />
+                    <NomiIcon v-if="row.bound" icon="ri:check-line" :size="11" :stroke-width="2.4" />
+                    <NomiIcon v-else icon="ri:information-line" :size="11" />
                     {{ row.bound ? t('layout.profile.bound') : t('layout.profile.unbound') }}
                   </span>
                 </div>
@@ -415,7 +415,7 @@ function bindThirdParty(): void {
 
         <section class="page-content">
           <h2 class="profile-section-title">
-            <NomiIcon name="link" :size="15" />
+            <NomiIcon icon="ri:link" :size="15" />
             <span>{{ t('layout.profile.thirdParty') }}</span>
           </h2>
 

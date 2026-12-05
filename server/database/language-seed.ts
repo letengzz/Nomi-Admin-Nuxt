@@ -1,6 +1,6 @@
 /**
  * 由 scripts/sync-language-seed.mjs 生成，请勿手改。
- * 来源：i18n/locales/zh.json + en.json（共 949 个词条）。
+ * 来源：i18n/locales/zh.json + en.json（共 953 个词条）。
  * 运行 `pnpm lang:sync` 重新生成。
  */
 export interface LanguageEntrySeed {
@@ -320,6 +320,7 @@ export const LANGUAGE_ENTRY_SEEDS: readonly LanguageEntrySeed[] = [
   { key: 'auth.user.usernameHint', module: 'auth', zh: '3-20 位字母、数字、下划线或短横线', en: '3-20 letters, digits, underscores or hyphens' },
   { key: 'error.network', module: 'error', zh: '网络异常，请稍后重试', en: 'Network error, please try again' },
   { key: 'error.notFound', module: 'error', zh: '页面不存在', en: 'Page not found' },
+  { key: 'forgetPassword.accountNotFound', module: 'forgetPassword', zh: '该账号不存在，请检查后重试', en: 'This account does not exist, please check and retry' },
   { key: 'forgetPassword.backBtnText', module: 'forgetPassword', zh: '返回', en: 'Back' },
   { key: 'forgetPassword.codePlaceholder', module: 'forgetPassword', zh: '请输入 6 位验证码', en: 'Enter the 6-digit code' },
   { key: 'forgetPassword.codeSentConsole', module: 'forgetPassword', zh: '验证码已输出到服务端控制台', en: 'Code printed to the server console' },
@@ -329,9 +330,8 @@ export const LANGUAGE_ENTRY_SEEDS: readonly LanguageEntrySeed[] = [
   { key: 'forgetPassword.confirmBtnText', module: 'forgetPassword', zh: '确认重置', en: 'Reset password' },
   { key: 'forgetPassword.confirmPlaceholder', module: 'forgetPassword', zh: '请再次输入新密码', en: 'Enter the new password again' },
   { key: 'forgetPassword.deliveryUnavailable', module: 'forgetPassword', zh: '当前未配置邮件服务，无法自助找回密码，请联系管理员重置', en: 'Email delivery is not configured, so self-service reset is disabled. Please ask an administrator to reset it' },
-  { key: 'forgetPassword.accountNotFound', module: 'forgetPassword', zh: '该账号不存在，请检查后重试', en: 'This account does not exist, please check and retry' },
-  { key: 'forgetPassword.emailNotFound', module: 'forgetPassword', zh: '该邮箱未绑定用户，请检查后重试', en: 'This email is not bound to any account, please check and retry' },
   { key: 'forgetPassword.emailNotBound', module: 'forgetPassword', zh: '该账号未绑定邮箱，无法发送验证码，请联系管理员', en: 'This account has no bound email, so a code cannot be sent. Please contact an administrator' },
+  { key: 'forgetPassword.emailNotFound', module: 'forgetPassword', zh: '该邮箱未绑定用户，请检查后重试', en: 'This email is not bound to any account, please check and retry' },
   { key: 'forgetPassword.failed', module: 'forgetPassword', zh: '操作失败，请稍后重试', en: 'Something went wrong, please try again' },
   { key: 'forgetPassword.hint', module: 'forgetPassword', zh: '演示环境使用模拟接口：验证码不会真正发送，任意 6 位数字都能通过校验', en: 'Demo uses mocked APIs: no real email is sent, any 6-digit code is accepted' },
   { key: 'forgetPassword.invalid', module: 'forgetPassword', zh: '信息校验未通过，请检查后重试', en: 'Some details failed validation, please check and retry' },
