@@ -23,7 +23,10 @@ const props = withDefaults(
     /** 超过这个行数默认收起，避免单个 demo 铺满整屏把侧栏挤出视野 */
     maxLines?: number;
   }>(),
-  { file: '', maxLines: 20 },
+  // `collapsed: undefined` 不能省：布尔 prop 缺省时 Vue 会强制转成 `false`，
+  // 于是 `props.collapsed === false` 恒成立，「按行数自动收起」这条永远不走。
+  // 显式给一个 undefined 默认值，Vue 才保留「调用方没传」这个状态（A5 e2e 抓到）。
+  { file: '', maxLines: 20, collapsed: undefined },
 );
 
 /**
