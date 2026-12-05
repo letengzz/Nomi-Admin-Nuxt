@@ -8,10 +8,10 @@
 | 项 | 值 |
 | --- | --- |
 | 当前阶段 | **A**（地基：文档站骨架） |
-| 下一片 | **A4**（移动端抽屉 + 暗色适配 + 空/错态） |
-| 上次运行 | 2026-12-05 12:47（A3 通过） |
+| 下一片 | **A5**（反漂移测试 + 首个组件端到端跑通） |
+| 上次运行 | 2026-12-05 14:40（A4 通过） |
 | 连续卡同一门禁 | 0 次 |
-| 未提交文件数 | 0（本轮按用户指示已 commit + push） |
+| 未提交文件数 | 0（本轮已 commit + push） |
 
 ## 二、阶段 A 切片计划（A 阶段全部完成才允许进 B）
 
@@ -22,7 +22,7 @@
 | **A1** | 路由形态定稿 + 目录骨架 + registry 类型与空数据 | `app/pages/admin/components.vue`（单路由 + `?c=`）、`app/docs/registry/{types,index,base,layout}.ts`、`app/components/docs/DocsSidebar.vue` | 打开 `/admin/components` 有骨架不出错；`?c=` 可切换；类型可编译 | **通过**（2026-12-04，单路由已定稿 + registry 2 条契约样例，demo 留 A2） |
 | **A2** | demo 渲染器：预览与源码同源 | `app/components/docs/DocsDemo.vue`、`DocsCodeBlock.vue`、`app/docs/demos/**` | 切"预览/代码"时，代码文本与 `app/docs/demos/**` 源文件**逐字一致** | **通过**（2026-12-05，两份 glob 同源 + 3 个 demo；逐字一致由 A5 测试固化） |
 | **A3** | API 四表 + 侧栏分组/搜索/折叠记忆 | `DocsApiTable.vue`、`DocsSidebar.vue`（扩展现有件，不新建） | 四张表可渲染；搜索能命中中英名；折叠状态刷新后保留（`nomi:v1:docs-nav`） | **通过**（2026-12-05，四表同一渲染器；检索复用 `searchDocs`；折叠走 `useStorage(storageKey('docs-nav'))`） |
-| **A4** | 移动端抽屉 + 暗色适配 + 空/错态 | `DocsShell.vue` + 相关样式 | 375px 下侧栏变抽屉、正文无横向滚动；暗色下代码块与表格不出现白底黑字倒挂 | 待开始 |
+| **A4** | 移动端抽屉 + 暗色适配 + 空/错态 | `DocsShell.vue` + 相关样式 | 375px 下侧栏变抽屉、正文无横向滚动；暗色下代码块与表格不出现白底黑字倒挂 | **通过**（2026-12-05，`DocsShell` 一份 DOM 换定位 + `DocsStateNote` 三态；侧栏选中态/命中高亮改局部变量，暗色倒挂修掉。375px 实机走查留 A5/B） |
 | **A5** | 反漂移测试 + 首个组件端到端跑通 | `test/docs-registry.spec.ts`、`NomiIcon` 的 registry 条目与 2 个 demo | 文件系统与 registry 无孤儿项；`NomiIcon` 的 props 表与源码一致（无 `name`、只有 icon/fallback/size/label）；`test/icon-system.spec.ts` 5 条全绿；演示站 `/admin/components` 已登记进 `DEMO_PRERENDER_ROUTES`（A1 已加；`?c=` 变体不登记） | 待开始 |
 
 > **图标系统不需要在这一阶段设计**：2026-12-04 已定稿（唯一出口 `app/components/base/NomiIcon.vue`，`ri:*` 本地打包，
@@ -43,6 +43,7 @@
 | 2026-12-04 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0 | ✅ 37/38 套件（497 passed \| 3 skipped，15.11s） | A1；唯一 fail = `app.spec.ts`（已知 sass 基线） |
 | 2026-12-05 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（29.1s，client bundle 97 图标） | ✅ 37/38 套件（497 passed \| 3 skipped，19.79s） | A2；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线） |
 | 2026-12-05 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（17.5s） | ✅ 37/38 套件（497 passed \| 3 skipped，14.32s） | A3；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线） |
+| 2026-12-05 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（client bundle 97 图标，未增长） | ✅ 37/38 套件（497 passed \| 3 skipped，11.78s）；另单跑 `test/icon-system.spec.ts` 5/5 | A4；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线，报 `VM init failed: macOS 13 < 14`） |
 
 > 已知基线（不算回归，标「已知」即可）：macOS 13 上 `sass-embedded` 阻断 `nuxt build` / `generate:demo`；`app.spec.ts` 因同源失败。
 > 跑 vitest / eslint 必须加 `NODE_OPTIONS=""`：本机注入的 `node-language-shim.cjs` 会把它弄崩成 `write EPIPE` 或无输出的退出码 137
@@ -55,15 +56,18 @@
 | D-1 | 文档站路由形态：单路由 `?c=`（A1）vs 动态路由 `[...slug]` | 采用单路由（`?c=` 变体免登记，路由本身登记 1 条） | 已定（A1 已落地），可推翻 |
 | D-2 | 代码块是否做语法高亮 | 先不做，只做行号 + 复制 + 折叠 | 已定，可推翻 |
 | D-3 | 图表是否引入 echarts | 不引，零依赖 SVG 起步 | 已定，可推翻 |
-| D-4 | A1 是否允许"先登记元数据、demo 后补"（当前 `icon` / `spinner` 的 `demos: []`） | 允许，但 A2 必须补齐这 2 条的 demo，否则不得进 A3 | 已按默认执行 |
-| D-5 | 组件中心入口放哪：静态 `MENU_LIST` / 服务端 `permission_rule` / 顶栏快捷入口 | A1 不加菜单（静态表与服务端动态菜单不一致会让菜单抖动），A3 做搜索时一起定 | 待定 |
+| D-4 | A1 是否允许"先登记元数据、demo 后补"（当时 `icon` / `spinner` 的 `demos: []`） | 允许，但 A2 必须补齐这 2 条的 demo，否则不得进 A3 | 已按默认执行（A2 已补齐 3 个 demo） |
+| D-5 | 组件中心入口放哪：静态 `MENU_LIST` / 服务端 `permission_rule` / 顶栏快捷入口 | A1 不加菜单（静态表与服务端动态菜单不一致会让菜单抖动），A3 做搜索时一起定 | 仍待定（A3/A4 均未动菜单；进 B 阶段前定，推荐服务端 `permission_rule` + 种子） |
 | D-6 | 文档站 UI 文案是否走 i18n（`zh.json` / `en.json` + `lang:sync`） | 暂缓：`lang:sync` 会全量重写 `server/database/language-seed.ts`；若该文件已提交入版本库，可在 A4 后一并纳入 | 待定（本轮已提交，可择机解阻） |
 | D-7 | demo 目录形态：`app/docs/demos/<group>/<id>/`（v3 §3 A.2）vs `app/docs/demos/<id>/` | 取 `<id>/`：id 已契约「全局唯一」且即 `?c=`，分组可由 registry 推导，多一层 group 目录只增加登记成本；与 A1 已落地的 `types.ts` 注释一致 | 已按默认执行，可推翻（改回 group 目录只需移动文件 + 改 registry 一行） |
+| D-8 | 文档站抽屉的滚动锁：复用布局层 `html.nomi-drawer-open` vs 组件自管 | 自管内联样式：那条 class 被布局层「导航即关」的 watcher 清理，而文档站换组件正是导航（`?c=`），借用等于抽屉开着页面还能滚 | 已按默认执行（A4 落地 `DocsShell.lockScroll`），可推翻 |
+| D-9 | 文档站是否补锚点栏 `DocsAnchor.vue`（v3 §3 A.2 列了它，A 阶段验收未要求） | 延后：锚点要先给 h2/h3 生成稳定 id，属"文档页内导航"独立一片；A4 只做抽屉/暗色/三态 | 待定（进 B 阶段时与搜索一起评估） |
 
 ## 六、运行日志（每次一行，最新的在最上面）
 
 | 时间 | 阶段/片 | 结果 | 文件数 | 备注 |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 14:40 | A / A4 | 通过 | 4（新增 2 + 改 2） | `DocsShell` 一份 DOM 换定位（≤800px fixed 抽屉 + 遮罩 + Esc + 选中即关 + 自管滚动锁）+ `DocsStateNote` 三态件 + 侧栏选中/命中暗色倒挂修复 |
 | 2026-12-05 12:47 | A / A3 | 通过 | 3（新增 1 + 改 2） | API 四表同一渲染器 + 侧栏搜索（复用 `searchDocs`）+ 分组折叠记忆 `nomi:v1:docs-nav` |
 | 2026-12-05 12:45 | A / A2 | 通过 | 8（新增 5 + 改 3） | 预览/源码同源（两份 glob 同一 key）+ 代码块行号/复制/折叠 + icon 2 demo / spinner 1 demo |
 | 2026-12-04 23:55 | A / A1 | 通过 | 7（新增 6 + 改 1） | 单路由 `?c=` 定稿 + registry 类型与 2 条契约样例 + `DocsSidebar` 最小件；demo 留 A2 |

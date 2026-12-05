@@ -15,7 +15,8 @@
  * ③ **命中片段用分段渲染而不是 v-html**：高亮只是把字符串切成"命中的 / 未命中的"，
  *    用 `v-for` 出 `<mark>` 就够了，没必要为此开一个 HTML 注入面。
  *
- * 留给 A4：≤800px 变抽屉（本文件只管内容与状态，不含断点）。
+ * 留给 A4 的断点已由 DocsShell 接管：本文件只管内容与状态，**不含任何媒体查询** ——
+ * 抽屉的定位、遮罩、滚动锁都是骨架的事，侧栏换到抽屉里仍是这样一棵子树。
  */
 import { computed, ref } from 'vue';
 import { useStorage } from '@vueuse/core';
@@ -300,10 +301,19 @@ function highlight(text: string): TextSegment[] {
   background: var(--bg-subtle);
 }
 
+/* 选中态不直接用 --brand-50：它映射到 --el-color-primary-light-9，在暗色下
+   仍是近白的淡蓝（项目没引 Element Plus 的暗色主题），于是暗色页面里会出现
+   一条白底深字的选中行 —— 正是 A4 要查的"倒挂"。改成按主色透明度混合，
+   亮色得淡蓝、暗色得深蓝，且用户换主题色时自动跟随。 */
 .docs-sidebar__item.is-active {
-  background: var(--brand-50);
+  background: color-mix(in srgb, var(--brand-600) 16%, transparent);
   color: var(--brand-700);
   font-weight: 600;
+}
+
+/* 暗色下 --brand-700（primary-dark-2）比背景还暗，选中项文字换浅一档。 */
+html.dark .docs-sidebar__item.is-active {
+  color: var(--brand-500);
 }
 
 .docs-sidebar__item:focus-visible {
@@ -315,6 +325,12 @@ function highlight(text: string): TextSegment[] {
   background: var(--warn-bg);
   color: var(--warn);
   border-radius: 2px;
+}
+
+/* 暗色：--warn(#b45309) 落在 --warn-bg(#2a2110) 上只有 ≈2.5:1，命中高亮反而成了
+   整页最难读的一段。提亮到 #fbbf24，与 logs.vue 的暗色彩色板同源。 */
+html.dark .docs-sidebar__hit {
+  color: #fbbf24;
 }
 
 .docs-sidebar__badge {

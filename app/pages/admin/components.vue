@@ -7,14 +7,16 @@
  * 一个就要往清单里补一条，漏一条线上就 404。单路由把「路由数量」变成常量 ——
  * 换组件只改 query，`nuxt.config.ts` 里只需要登记一次 `/admin/components`。
  *
- * 这一片（A3）交付 API 四表 + 侧栏搜索与折叠记忆。
- * 明确不在本片：移动端抽屉与暗色细节走查（A4）、反漂移测试（A5）。
+ * 这一片（A4）把三栏骨架换成 DocsShell，并补齐空态 / 错态：
+ * 页面自己不再持有任何布局盒子 —— 抽屉、遮罩、滚动锁都在骨架里，
+ * 这里只负责「取哪一条 + 渲染哪几段」。
  */
 import { computed } from 'vue';
-import NomiIcon from '../../components/base/NomiIcon.vue';
 import DocsApiTable from '../../components/docs/DocsApiTable.vue';
 import DocsDemo from '../../components/docs/DocsDemo.vue';
+import DocsShell from '../../components/docs/DocsShell.vue';
 import DocsSidebar from '../../components/docs/DocsSidebar.vue';
+import DocsStateNote from '../../components/docs/DocsStateNote.vue';
 import {
   ALL_DOCS,
   findDoc,
@@ -52,90 +54,85 @@ function select(id: string): void {
   if (id === activeId.value) return;
   void router.replace({ query: { ...route.query, c: id } });
 }
+
+/** 错态里的「看第一条」：registry 空时无事可做，故只在有第一条时才渲染按钮。 */
+function selectFirst(): void {
+  const id = firstDocId();
+  if (id) select(id);
+}
 </script>
 
 <template>
-  <div class="docs-layout">
-    <DocsSidebar :sections="sections" :active-id="activeId" @select="select" />
+  <DocsShell :active-id="activeId" :title="active?.name.zh">
+    <template #sidebar>
+      <DocsSidebar :sections="sections" :active-id="activeId" @select="select" />
+    </template>
 
-    <div class="docs-main">
-      <p class="docs-stats">
-        已登记 <strong>{{ total }}</strong> 条 ·
-        base {{ stats.base }} / layout {{ stats.layout }} / business {{ stats.business }} / template
-        {{ stats.template }}
+    <p class="docs-stats">
+      已登记 <strong>{{ total }}</strong> 条 · base {{ stats.base }} / layout {{ stats.layout }} /
+      business {{ stats.business }} / template {{ stats.template }}
+    </p>
+
+    <DocsStateNote v-if="!total" icon="ri:inbox-line" title="registry 还是空的">
+      <p>
+        组件中心的数据来自 <code>app/docs/registry/</code>，目前一条都没登记。补条目 = 在
+        <code>base.ts</code> / <code>layout.ts</code> 里加一条 <code>ComponentDoc</code>，再在
+        <code>app/docs/demos/</code> 下放对应的源文件。
       </p>
+    </DocsStateNote>
 
-      <template v-if="active">
-        <header class="docs-head">
-          <div class="docs-head__title">
-            <h1>{{ active.name.zh }}</h1>
-            <code class="docs-head__id">{{ active.id }}</code>
-            <span class="docs-stability" :class="`is-${active.stability}`">{{ active.stability }}</span>
+    <template v-else-if="active">
+      <header class="docs-head">
+        <div class="docs-head__title">
+          <h1>{{ active.name.zh }}</h1>
+          <code class="docs-head__id">{{ active.id }}</code>
+          <span class="docs-stability" :class="`is-${active.stability}`">{{ active.stability }}</span>
+        </div>
+        <p class="docs-desc">{{ active.desc.zh }}</p>
+        <dl class="docs-meta">
+          <div>
+            <dt>源码</dt>
+            <dd><code>{{ active.source }}</code></dd>
           </div>
-          <p class="docs-desc">{{ active.desc.zh }}</p>
-          <dl class="docs-meta">
-            <div>
-              <dt>源码</dt>
-              <dd><code>{{ active.source }}</code></dd>
-            </div>
-            <div>
-              <dt>依赖</dt>
-              <dd>{{ active.deps?.join(' / ') || '无' }}</dd>
-            </div>
-            <div>
-              <dt>登记版本</dt>
-              <dd>{{ active.since }}</dd>
-            </div>
-          </dl>
-        </header>
+          <div>
+            <dt>依赖</dt>
+            <dd>{{ active.deps?.join(' / ') || '无' }}</dd>
+          </div>
+          <div>
+            <dt>登记版本</dt>
+            <dd>{{ active.since }}</dd>
+          </div>
+        </dl>
+      </header>
 
-        <section v-if="active.demos.length" class="docs-demos">
-          <h2 class="docs-demos__title">示例</h2>
-          <DocsDemo v-for="demo in active.demos" :key="demo.file" :demo="demo" />
-        </section>
-
-        <section v-else class="docs-placeholder">
-          <NomiIcon icon="ri:code-s-slash-line" :size="18" />
-          <p>
-            这条还没配 demo。demo 是 <code>app/docs/demos/</code> 下的真实源文件，预览与
-            代码块读的是同一个文件 —— 补一条等于「加一个文件 + 在 registry 里登记一行路径」。
-          </p>
-        </section>
-
-        <DocsApiTable :doc="active" />
-      </template>
-
-      <section v-else class="docs-placeholder docs-placeholder--error">
-        <NomiIcon icon="ri:error-warning-line" :size="18" />
-        <p>
-          没有 id 为 <code>{{ activeId ?? '(空)' }}</code> 的条目。可能链接已过期，
-          或该组件还没登记 —— 侧栏里列出的是当前 registry 的全部内容。
-        </p>
+      <section v-if="active.demos.length" class="docs-demos">
+        <h2 class="docs-demos__title">示例</h2>
+        <DocsDemo v-for="demo in active.demos" :key="demo.file" :demo="demo" />
       </section>
-    </div>
-  </div>
+
+      <DocsStateNote v-else icon="ri:code-s-slash-line" title="这条还没配 demo">
+        <p>
+          demo 是 <code>app/docs/demos/</code> 下的真实源文件，预览与代码块读的是同一个文件 ——
+          补一条等于「加一个文件 + 在 registry 里登记一行路径」。
+        </p>
+      </DocsStateNote>
+
+      <DocsApiTable :doc="active" />
+    </template>
+
+    <DocsStateNote v-else icon="ri:error-warning-line" tone="danger" title="找不到这个条目">
+      <p>
+        <code>?c={{ activeId }}</code> 不在 registry 里。可能链接已过期，或该组件还没登记 ——
+        侧栏列出的是当前全部内容。
+      </p>
+      <template #actions>
+        <button type="button" class="docs-action" @click="selectFirst">看第一条</button>
+      </template>
+    </DocsStateNote>
+  </DocsShell>
 </template>
 
 <style scoped>
-.docs-layout {
-  display: flex;
-  align-items: stretch;
-  min-height: 60vh;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
-  background: var(--bg);
-  overflow: hidden;
-}
-
-.docs-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4, 16px);
-  flex: 1;
-  min-width: 0;
-  padding: var(--sp-6, 24px);
-}
-
 .docs-stats {
   margin: 0;
   color: var(--fg-muted);
@@ -189,6 +186,11 @@ function select(id: string): void {
   color: var(--brand-700);
 }
 
+/* 暗色下 --brand-700 比背景还暗，public 徽标会糊成一块。 */
+html.dark .docs-stability.is-public {
+  color: var(--brand-500);
+}
+
 .docs-desc {
   margin: 0;
   max-width: 72ch;
@@ -207,15 +209,20 @@ function select(id: string): void {
 
 .docs-meta div {
   display: flex;
+  min-width: 0;
   gap: var(--sp-2, 8px);
 }
 
 .docs-meta dt {
+  flex-shrink: 0;
   color: var(--fg-muted);
 }
 
+/* 源码路径是全页最长的不可断词：给它 anywhere，375px 下才不会把正文顶出横向滚动条。 */
 .docs-meta dd {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .docs-meta code {
@@ -237,29 +244,23 @@ function select(id: string): void {
   text-transform: uppercase;
 }
 
-.docs-placeholder {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2, 8px);
-  padding: var(--sp-4, 16px);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius, 8px);
+.docs-action {
+  padding: 4px var(--sp-3, 12px);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.docs-action:hover {
   background: var(--bg-subtle);
-  color: var(--fg-muted);
-  font-size: var(--text-sm, 13px);
-  line-height: 1.7;
 }
 
-.docs-placeholder p {
-  margin: 0;
-}
-
-.docs-placeholder code {
-  font-family: var(--font-mono);
-}
-
-.docs-placeholder--error {
-  border-color: var(--danger);
-  color: var(--danger);
+.docs-action:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 1px;
 }
 </style>
