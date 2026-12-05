@@ -59,6 +59,9 @@ const DEMO_PRERENDER_ROUTES = [
   '/admin/monitor/logs',
   '/admin/profile',
   '/admin/notice/create',
+  // 组件中心走单路由 + `?c=`（docs/项目迭代主提示词_v3.md §3 A.1）：
+  // 换组件只改 query，所以这里只需登记这一条，条目增长不会再动清单。
+  '/admin/components',
 ];
 
 /**
