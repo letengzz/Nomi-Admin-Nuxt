@@ -8,6 +8,7 @@
  *
  * 命名约定：源码里的 art-* 组件在本项目统一改成 Nomi*，CSS 类与变量统一用 nomi- 前缀。
  */
+import { buildDocsMenus } from './docs-menu';
 
 // --- 枚举 ------------------------------------------------------------------
 export const MenuTypeEnum = {
@@ -126,14 +127,16 @@ export const MENU_LIST: readonly NomiMenuItem[] = [
       { path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'ri:file-text-line' },
     ],
   },
-  // 设计资产：组件中心与模板中心是两条**独立的一级入口**，不塞进「系统管理」。
+  // 设计资产：组件中心 / 模板中心是两条**独立的一级入口**，不塞进「系统管理」。
   //
   // 理由：它们是"代码的投影"，不属于任何业务模块，也不受任何业务权限约束 ——
   // 放进系统管理会让「看有哪些组件」看起来像一项管理职能；而放进业务分组更是
   // 无解，因为它没有领域模型。两条并列，也正好对应用户要的两个"目录"。
-  // 图标不参与登记（文档站自身 UI 豁免），但菜单图标属于业务菜单，必须真实存在。
-  { path: '/admin/components', title: 'layout.menu.components', icon: 'ri:apps-2-line' },
-  { path: '/admin/templates', title: 'layout.menu.templates', icon: 'ri:layout-masonry-line' },
+  //
+  // 2026-12-05 第二次调整：它们不再是单路由 + query，而是「中心 → 分组 → 条目」
+  // 三层，每个组件/模板一个独立页面（和业务中心 → 订单管理同构）。树由
+  // `docs-menu.ts` 从 registry 生成 —— 这里不写 38 行菜单项，避免菜单与 registry 漂移。
+  ...buildDocsMenus(),
   // 个人中心**刻意不在菜单里**：它是「我是谁」的页面，入口只在右上角用户下拉框
   // （NomiUserMenu）。放进菜单会和「系统管理」并列成一个业务模块，但它不属于
   // 任何模块；详见下方的 HIDDEN_MENU_LIST。

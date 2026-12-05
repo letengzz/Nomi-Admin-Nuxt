@@ -155,7 +155,9 @@
       "onlineUsers": "在线用户",
       "systemLogs": "系统日志",
       "components": "组件中心",
-      "templates": "模板中心"
+      "templates": "模板中心",
+      "docsOverview": "全部组件",
+      "tplOverview": "全部模板"
     },
     "header": {
       "menu": "主导航",

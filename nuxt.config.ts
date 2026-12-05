@@ -16,6 +16,7 @@
 
 import { readFileSync } from 'node:fs';
 import { THEME_BOOTSTRAP_SCRIPT } from './shared/utils/theme-bootstrap';
+import { docPaths } from './app/docs/registry';
 
 // >>> TEMPLATE:IMPORTS
 // <<< TEMPLATE:IMPORTS
@@ -59,12 +60,15 @@ const DEMO_PRERENDER_ROUTES = [
   '/admin/monitor/logs',
   '/admin/profile',
   '/admin/notice/create',
-  // 组件中心 / 模板中心都走单路由 + query（docs/项目迭代主提示词_v3.md §3 A.1、§5 C.1）：
-  // 换组件只改 `?c=`、换模板只改 `?t=`，所以每个中心只需登记这一条裸路径，
-  // 条目增长不会再动清单。带 query 的变体**一律不登记** —— 静态站只认这里的字面量，
-  // 登记 `?c=` 变体既没用（每加一条都要改配置），也会让清单本身失去可信度。
+  // 组件中心 / 模板中心：两个总览页 + 38 个条目页。
+  //
+  // 2026-12-05 起条目是独立页面（`/admin/components/icon`），不再是
+  // `/admin/components?c=icon` —— 菜单只认真实路径。清单因此不能手写：
+  // 38 条里漏一条，静态站上就是 404，而 `docPaths()` 从 registry 生成，
+  // registry 加一条这里自动多一条。
   '/admin/components',
   '/admin/templates',
+  ...docPaths(),
 ];
 
 /**

@@ -1,9 +1,9 @@
 /**
  * registry 汇总层：两个中心**唯一**的对外入口。
  *
- * 页面 / 测试 / 侧栏都只 import 这个文件，不直接摸 base.ts / layout.ts /
+ * 页面 / 测试 / 菜单都只 import 这个文件，不直接摸 base.ts / layout.ts /
  * business.ts / template.ts —— 这样「分组顺序」「找不到条目怎么办」「统计口径」
- * 「检索口径」各只有一处定义，改一次全站一致。
+ * 「检索口径」「路由怎么拼」各只有一处定义，改一次全站一致。
  *
  * 出口清单按 docs/每日更新提示词.md §4.6 固定为五个函数：
  *   groupDocs / findDoc / firstDocId / searchDocs / registryStats
@@ -12,12 +12,14 @@
  * 违约的：同一件事两套名字，等于给"统计口径"和"检索口径"各留了一个分叉点。
  *
  * 五个之外只留两类，都写清了理由：
- *   · `groupTemplates`：模板中心的侧栏按 **7 类目**分组，而 `groupDocs` 只按
+ *   · `groupTemplates`：模板中心按 **7 类目**分组，而 `groupDocs` 只按
  *     DocGroup 分组（template 只是其中一组），类目维度没有别的出口能表达；
- *   · `*NavSections` / `filterNavSections`：`DocsSidebar` 的入参适配
- *     （`DocNavSection`），属视图契约，不是数据出口。
+ *   · `docPath` / `docPaths` / `neighborDocs` / `docsTitle` / `resolveDocsTitle`：
+ *     **路由与菜单是 registry 的派生量**。条目一旦成为独立页面，路径就必须由这里
+ *     算出来 —— 菜单树、预渲染清单、详情页的上下篇都读同一份推导，
+ *     任何一处手写路径都会漂移成 404；菜单标题同理，只有 registry 一份名字。
  *
- * 空组也要返回：侧栏需要显示 business(0) 与还没落地的模板类目，让人一眼看到
+ * 空组也要返回：总览页需要显示 business(0) 与还没落地的模板类目，让人一眼看到
  * 「还没开始」，而不是让分组自己消失、看起来像没有这个能力域。
  */
 import { BASE_DOCS } from './base';
@@ -29,8 +31,6 @@ import type {
   DocEntry,
   DocGroup,
   DocGroupMeta,
-  DocNavItem,
-  DocNavSection,
   TemplateCategoryMeta,
   TemplateDoc,
 } from './types';
@@ -43,8 +43,6 @@ export type {
   DocEntry,
   DocGroup,
   DocGroupMeta,
-  DocNavItem,
-  DocNavSection,
   EventRow,
   ExposeRow,
   LocalizedText,
@@ -72,24 +70,28 @@ export const DOC_GROUP_META: readonly DocGroupMeta[] = [
     order: 1,
     title: { zh: '基础组件', en: 'Base' },
     desc: { zh: '无业务语义的原子件', en: 'Atomic components without business semantics' },
+    icon: 'ri:box-3-line',
   },
   {
     key: 'layout',
     order: 2,
     title: { zh: '布局组件', en: 'Layout' },
     desc: { zh: '布局内部件，依赖容器上下文', en: 'Layout internals that depend on their container' },
+    icon: 'ri:layout-line',
   },
   {
     key: 'business',
     order: 3,
     title: { zh: '业务组件', en: 'Business' },
     desc: { zh: '绑定领域模型、跨页面复用', en: 'Bound to the domain model, reused across pages' },
+    icon: 'ri:briefcase-4-line',
   },
   {
     key: 'template',
     order: 4,
     title: { zh: '模板区块', en: 'Templates' },
     desc: { zh: '整块可粘的区块，带数据契约', en: 'Copy-paste blocks with a data contract' },
+    icon: 'ri:layout-masonry-line',
   },
 ];
 
@@ -103,7 +105,7 @@ export const ALL_DOCS: readonly DocEntry[] = [
 
 const DOC_INDEX: ReadonlyMap<string, DocEntry> = new Map(ALL_DOCS.map((doc) => [doc.id, doc]));
 
-/** 按 id 取条目；`?c=` / `?t=` 都不可信，所以入参允许 null / undefined / 任意字符串。 */
+/** 按 id 取条目；路由参数（`[id].vue` 的 `id`）不可信，所以入参允许 null / undefined / 任意字符串。 */
 export function findDoc(id: string | null | undefined): DocEntry | undefined {
   if (!id) return undefined;
   return DOC_INDEX.get(id);
@@ -133,6 +135,89 @@ export function isComponentDoc(doc: DocEntry): doc is ComponentDoc {
 
 /** 组件条目（三组）；模板侧要的是"组件之外的那部分"时用它，而不是再建一张表。 */
 export const COMPONENT_DOCS: readonly ComponentDoc[] = ALL_DOCS.filter(isComponentDoc);
+
+// --- 路由 ------------------------------------------------------------------
+//
+// 2026-12-05 起每个条目是**独立页面**（`/admin/components/icon`），不再走
+// `/admin/components?c=icon`：组件/模板要像「业务中心 → 订单管理」那样出现在
+// 菜单里，而菜单只能指向真实路径 —— query 变体进不了菜单树，也进不了面包屑。
+//
+// 代价是预渲染清单从 2 条涨到 40 条，所以清单不手写，由 `docPaths()` 生成：
+// 手写的清单一漏就是线上 404，而这里的第一条约定是「registry 是唯一真相」。
+
+export const COMPONENT_ROOT = '/admin/components';
+export const TEMPLATE_ROOT = '/admin/templates';
+
+/** 条目对应的站内路径（详情页）。 */
+export function docPath(doc: DocEntry): string {
+  return `${isTemplateDoc(doc) ? TEMPLATE_ROOT : COMPONENT_ROOT}/${doc.id}`;
+}
+
+/** 全部详情页路径：`nuxt.config` 的演示预渲染清单直接消费它。 */
+export function docPaths(): string[] {
+  return ALL_DOCS.map(docPath);
+}
+
+export interface DocNeighbors {
+  prev?: DocEntry;
+  next?: DocEntry;
+}
+
+/**
+ * 同中心内的上一条 / 下一条。
+ *
+ * 顺序 = 菜单顺序 = registry 顺序（base → layout → business，模板按类目序），
+ * 所以详情页的「上一篇 / 下一篇」与侧栏上下相邻的两条永远一致；跨中心不串门
+ * （组件读到模板、模板读到组件，会让人以为两者可以替换）。
+ */
+export function neighborDocs(doc: DocEntry): DocNeighbors {
+  const pool: readonly DocEntry[] = isTemplateDoc(doc) ? TEMPLATE_DOCS : COMPONENT_DOCS;
+  const index = pool.findIndex((item) => item.id === doc.id);
+  if (index < 0) return {};
+  return { prev: pool[index - 1], next: pool[index + 1] };
+}
+
+// --- 菜单标题 --------------------------------------------------------------
+//
+// 38 个条目不再往 i18n 里塞 38 组词条：菜单标题改成对 registry 的**引用**
+// （`docs:doc/icon`），显示时按当前语言取 `name.zh / name.en`。
+//
+// 为什么不让菜单存中文名后靠 i18n 词条翻译：那样加一个组件要同时改
+// registry、zh.json、en.json、种子规则四处，而前三处任意一处漏掉只表现为
+// 「菜单里出现一行 docs:doc/icon 或者一行中文」—— 属于最难被发现的那种坏。
+// 引用方案下，"名字"只有 registry 一份。
+
+export type DocsTitleKind = 'doc' | 'group' | 'cat';
+
+/** 菜单标题前缀：`docs:<kind>/<key>`，与 i18n 词条键（点分）互不混淆。 */
+export const DOCS_TITLE_PREFIX = 'docs:';
+
+/** 构造菜单标题引用（菜单树与种子规则共用，避免两边写法不一致）。 */
+export function docsTitle(kind: DocsTitleKind, key: string): string {
+  return `${DOCS_TITLE_PREFIX}${kind}/${key}`;
+}
+
+/**
+ * 把标题引用解析成当前语言的文案；不是引用（或引用的 key 不存在）时返回
+ * `undefined`，交给调用方按原逻辑处理（普通词条键 / 原样显示）。
+ */
+export function resolveDocsTitle(token: string, locale: 'zh' | 'en'): string | undefined {
+  if (!token.startsWith(DOCS_TITLE_PREFIX)) return undefined;
+  const [kind, key] = token.slice(DOCS_TITLE_PREFIX.length).split('/');
+  if (!kind || !key) return undefined;
+
+  if (kind === 'doc') {
+    const doc = findDoc(key);
+    return doc ? doc.name[locale] : undefined;
+  }
+  if (kind === 'group') {
+    return DOC_GROUP_META.find((meta) => meta.key === key)?.title[locale];
+  }
+  if (kind === 'cat') {
+    return TEMPLATE_CATEGORY_META.find((meta) => meta.key === key)?.title[locale];
+  }
+  return undefined;
+}
 
 export interface DocGroupSection {
   meta: DocGroupMeta;
@@ -174,10 +259,10 @@ export function groupTemplates(): TemplateCategorySection[] {
     .map((meta) => ({ meta, docs: templates.filter((doc) => doc.category === meta.key) }));
 }
 
-// --- 检索与侧栏契约 --------------------------------------------------------
+// --- 检索 ------------------------------------------------------------------
 //
 // 检索只有一份实现：先把条目的可搜字段拼成 `searchText`，匹配就是一次
-// includes。侧栏、页面内搜索、测试都走这条路径 —— 各写一套 includes 的下场是
+// includes。测试与「全局搜索」都走这条路径 —— 各写一套 includes 的下场是
 // 「搜英文名能命中、搜别名不能」，然后要在三个地方各修一遍。
 
 /** 把若干字段拼成检索文本；空值直接跳过，统一小写。 */
@@ -217,48 +302,4 @@ export function searchDocs(keyword: string, group?: DocGroup): DocEntry[] {
   const query = keyword.trim().toLowerCase();
   if (!query) return [...pool];
   return pool.filter((doc) => searchTextOf(doc).includes(query));
-}
-
-function toNavItem(doc: DocEntry): DocNavItem {
-  // 徽标只表达"这条是 internal / deprecated"；模板的类目由分组标题表达，
-  // 不再重复上徽标（同一个信息在侧栏出现两次，会让徽标变成噪声）。
-  const badge = isComponentDoc(doc) && doc.stability !== 'public' ? doc.stability : '';
-  return { id: doc.id, name: doc.name, searchText: searchTextOf(doc), badge };
-}
-
-/** 组件中心的侧栏目录：base / layout / business 三组（template 归模板中心）。 */
-export function componentNavSections(): DocNavSection[] {
-  return groupDocs()
-    .filter((section) => section.meta.key !== 'template')
-    .map((section) => ({
-      key: section.meta.key,
-      title: section.meta.title,
-      desc: section.meta.desc,
-      docs: section.docs.map(toNavItem),
-    }));
-}
-
-/** 模板中心的侧栏目录：按 7 类目分组（含空类目）。 */
-export function templateNavSections(): DocNavSection[] {
-  return groupTemplates().map((section) => ({
-    key: section.meta.key,
-    title: section.meta.title,
-    desc: section.meta.desc,
-    docs: section.docs.map(toNavItem),
-  }));
-}
-
-/**
- * 按关键词过滤目录：只留命中的条目与仍有条目的组。
- * 空关键词原样返回（包括空组），这样"没搜"和"搜了没结果"是两种视觉。
- */
-export function filterNavSections(sections: readonly DocNavSection[], keyword: string): DocNavSection[] {
-  const query = keyword.trim().toLowerCase();
-  if (!query) return [...sections];
-  return sections
-    .map((section) => ({
-      ...section,
-      docs: section.docs.filter((doc) => doc.searchText.includes(query)),
-    }))
-    .filter((section) => section.docs.length > 0);
 }

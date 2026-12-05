@@ -16,16 +16,25 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_DOCS,
   COMPONENT_DOCS,
+  COMPONENT_ROOT,
   DOC_GROUP_META,
   TEMPLATE_CATEGORY_META,
   TEMPLATE_DOCS,
+  TEMPLATE_ROOT,
+  docPath,
+  docPaths,
+  docsTitle,
   groupDocs,
   groupTemplates,
-  componentNavSections,
+  neighborDocs,
   registryStats,
-  templateNavSections,
+  resolveDocsTitle,
+  type DocEntry,
 } from '../app/docs/registry';
 import { DOC_REGISTRY_IGNORE, registryIgnoreReason } from '../app/docs/registry/ignore';
+import { buildDocsMenus } from '../app/constants/docs-menu';
+import { MENU_LIST, type NomiMenuItem } from '../app/constants/layout';
+import { SEED_RULES, type RuleSeed } from '../shared/constants/seed-data';
 
 // vitest 以项目根目录为工作目录（与 test/icon-system.spec.ts 同口径）。
 const ROOT = process.cwd();
@@ -116,7 +125,7 @@ describe('组件中心 registry · 反漂移', () => {
     for (const doc of COMPONENT_DOCS) {
       for (const demo of doc.demos) {
         if (!existsSync(join(DEMOS_DIR, demo.file))) missing.push(`${doc.id} → ${demo.file}`);
-        // v3 §3 D-7：demo 目录取 `<id>/`，id 即 ?c=，不额外套一层分组目录。
+        // v3 §3 D-7：demo 目录取 `<id>/`，id 即路径段，不额外套一层分组目录。
         if (demo.file.split('/')[0] !== doc.id) misplaced.push(`${doc.id} → ${demo.file}`);
       }
     }
@@ -206,7 +215,7 @@ describe('组件中心 registry · 反漂移', () => {
     expect(registryStats().template).toBe(TEMPLATE_DOCS.length);
   });
 
-  it('两个中心都已登记进演示站预渲染清单（静态站只认这张表）', () => {
+  it('演示站预渲染清单覆盖两个总览页与全部条目页（静态站只认这张表）', () => {
     const config = readFileSync(join(ROOT, 'nuxt.config.ts'), 'utf8');
     const start = config.indexOf('const DEMO_PRERENDER_ROUTES = [');
     expect(start, 'nuxt.config.ts 里找不到 DEMO_PRERENDER_ROUTES').toBeGreaterThan(-1);
@@ -214,10 +223,53 @@ describe('组件中心 registry · 反漂移', () => {
     const routes = config.slice(start, config.indexOf('\n];', start));
     expect(routes).toContain("'/admin/components'");
     expect(routes).toContain("'/admin/templates'");
-    // 单路由 + ?c= / ?t= 的约定：清单里只允许裸路径，带 query 的变体一律不登记
-    //（注释里会提到 query，所以只看引号里的路径字面量）。
+    // 38 条详情页不再手写：清单里必须是 `...docPaths()`，手写清单漏一条线上就 404。
+    expect(routes, '详情页必须由 registry 生成，而不是手写 38 行').toContain('...docPaths()');
+
+    // 带 query 的旧形态已作废：清单里不允许再出现 `?c=` / `?t=` 变体。
     const literals = [...routes.matchAll(/'([^']*)'/g)].map((match) => match[1]);
     expect(literals.filter((route) => route?.includes('?'))).toEqual([]);
+  });
+
+  it('docPaths() 与条目一一对应：每个 id 一条路径，两个中心各归其位', () => {
+    const paths = docPaths();
+    expect(paths.length).toBe(ALL_DOCS.length);
+    expect(new Set(paths).size, '路径不能重复').toBe(paths.length);
+
+    for (const doc of ALL_DOCS) {
+      const expected = doc.group === 'template'
+        ? `${TEMPLATE_ROOT}/${doc.id}`
+        : `${COMPONENT_ROOT}/${doc.id}`;
+      expect(docPath(doc)).toBe(expected);
+    }
+  });
+
+  it('上一条/下一条只在同一中心内相邻，且首尾各自缺一头', () => {
+    const first = COMPONENT_DOCS[0]!;
+    const last = COMPONENT_DOCS[COMPONENT_DOCS.length - 1]!;
+    /** 相邻可以跨分组（base 最后一条的下一篇就是 layout 第一条），但不能跨中心。 */
+    const centerOf = (doc: DocEntry): string => (doc.group === 'template' ? 'template' : 'component');
+
+    expect(neighborDocs(first).prev).toBeUndefined();
+    expect(neighborDocs(last).next).toBeUndefined();
+
+    for (const doc of ALL_DOCS) {
+      const { prev, next } = neighborDocs(doc);
+      if (prev) expect(centerOf(prev), `${doc.id} 的上一条串到了另一个中心`).toBe(centerOf(doc));
+      if (next) expect(centerOf(next), `${doc.id} 的下一条串到了另一个中心`).toBe(centerOf(doc));
+    }
+  });
+
+  it('菜单标题引用能解析成双语名字（不依赖 i18n 词条）', () => {
+    for (const doc of ALL_DOCS) {
+      const token = docsTitle('doc', doc.id);
+      expect(resolveDocsTitle(token, 'zh')).toBe(doc.name.zh);
+      expect(resolveDocsTitle(token, 'en')).toBe(doc.name.en);
+    }
+    // 失效引用返回 undefined，交给调用方原样显示 —— 不能静默变成空串。
+    expect(resolveDocsTitle('docs:doc/not-registered', 'zh')).toBeUndefined();
+    // 不是引用的标题（普通词条键 / 自然文案）原样返回 undefined。
+    expect(resolveDocsTitle('layout.menu.users', 'zh')).toBeUndefined();
   });
 
   it('DocsDemo 的预览与源码两份 glob 指向同一批文件且带 ?raw', () => {
@@ -306,15 +358,122 @@ describe('模板中心 registry · 反漂移', () => {
     expect(counted).toBe(TEMPLATE_DOCS.length);
   });
 
-  it('侧栏目录里组件与模板各自成组，不互相混入', () => {
-    const componentNavIds = new Set(
-      componentNavSections().flatMap((section) => section.docs.map((doc) => doc.id)),
-    );
-    const templateNavIds = new Set(templateNavSections().flatMap((section) => section.docs.map((doc) => doc.id)));
+});
 
-    expect([...templateNavIds].filter((id) => componentNavIds.has(id))).toEqual([]);
-    expect(componentNavIds.size).toBe(COMPONENT_DOCS.length);
-    expect(templateNavIds.size).toBe(TEMPLATE_DOCS.length);
+/**
+ * 菜单 / 路由 / 种子三方一致（2026-12-05 三级拆分后新增）。
+ *
+ * 为什么必须有一条这样的测试：条目一旦成为独立页面，"有哪些页面"就同时被
+ * 三处描述 —— registry（数据）、菜单树（导航）、`SEED_RULES`（真实后端的权限节点）。
+ * 三处任意一处漏一条，坏法都是**安静的**：
+ *   · registry 有、菜单没有 → 页面活着但没人点得到；
+ *   · 菜单有、种子没有 → 演示站能进，真实部署登录后菜单里没有这一项；
+ *   · 种子路径写错 → 404，而菜单还能点。
+ * 所以这里不比对"数量相等"就算完，而是逐条比对 path 与父子关系。
+ */
+describe('菜单树 · 路由 · 种子规则', () => {
+  const menus = buildDocsMenus();
+  const docsRules = SEED_RULES.filter((rule) => rule.name.startsWith('docs/'));
+
+  /** 目录项的 path 是 `#` 占位，展开成叶子路径表。 */
+  function leaves(list: readonly NomiMenuItem[]): string[] {
+    return list.flatMap((item) => (item.children?.length ? leaves(item.children) : [item.path]));
+  }
+
+  it('菜单树只有两个中心入口，叶子顺序与 registry 完全一致', () => {
+    expect(menus.map((item) => item.path)).toEqual(['#docs-components', '#docs-templates']);
+
+    expect(leaves(menus)).toEqual([
+      COMPONENT_ROOT,
+      ...COMPONENT_DOCS.map((doc) => docPath(doc)),
+      TEMPLATE_ROOT,
+      ...TEMPLATE_DOCS.map((doc) => docPath(doc)),
+    ]);
+  });
+
+  it('条目全部进菜单（38 个页面对应 38 个菜单项，不含总览）', () => {
+    const entryPaths = leaves(menus).filter(
+      (path) => path !== COMPONENT_ROOT && path !== TEMPLATE_ROOT,
+    );
+    expect(entryPaths.length).toBe(ALL_DOCS.length);
+    expect(new Set(entryPaths).size).toBe(entryPaths.length);
+  });
+
+  it('主菜单里挂的是三级树，旧的单路由叶子已不存在', () => {
+    const roots = MENU_LIST.filter((item) => item.path.startsWith('#docs-'));
+    expect(roots.length).toBe(2);
+    expect(roots.every((item) => (item.children?.length ?? 0) > 0)).toBe(true);
+
+    // 旧形态：`/admin/components` 直接作为一级菜单叶子。它现在只能是"总览"这个子项。
+    const topLevelLeaves = MENU_LIST.filter(
+      (item) => item.path === COMPONENT_ROOT || item.path === TEMPLATE_ROOT,
+    );
+    expect(topLevelLeaves, '总览页不该再是一级菜单叶子').toEqual([]);
+  });
+
+  it('种子规则与 registry 逐条对齐：路径、类型、标题引用', () => {
+    expect(docsRules.length, 'docs 段节点数应为 2 个中心 + 2 个总览 + 10 个目录 + 38 个条目').toBe(52);
+
+    for (const rule of docsRules) {
+      expect(rule.path.startsWith('#') || rule.path.startsWith('/admin/'), `${rule.name} 的 path 不合法`).toBe(true);
+      if (rule.type === 'menu') expect(rule.path.startsWith('/admin/')).toBe(true);
+      if (rule.type === 'menu_dir') expect(rule.path.startsWith('#')).toBe(true);
+    }
+
+    for (const doc of ALL_DOCS) {
+      const rule = docsRules.find((item) => item.path === docPath(doc));
+      expect(rule, `${doc.id} 在 SEED_RULES 里没有对应节点`).toBeDefined();
+      expect(rule!.type, `${doc.id} 必须是可导航的 menu`).toBe('menu');
+      expect(rule!.title, `${doc.id} 的标题必须是 registry 引用`).toBe(docsTitle('doc', doc.id));
+    }
+  });
+
+  it('种子的父子关系与分组一致：条目挂在所属分组 / 类目下', () => {
+    const byId = new Map(docsRules.map((rule) => [rule.id, rule]));
+    const rootOf = (rule: RuleSeed): RuleSeed | undefined => (rule.pid ? byId.get(rule.pid) : undefined);
+
+    for (const doc of ALL_DOCS) {
+      const rule = docsRules.find((item) => item.path === docPath(doc))!;
+      const parent = rootOf(rule);
+      expect(parent, `${doc.id} 没有父节点`).toBeDefined();
+
+      if (doc.group === 'template') {
+        expect(parent!.title).toBe(docsTitle('cat', doc.category));
+        expect(parent!.type).toBe('menu_dir');
+        expect(rootOf(parent!)?.name).toBe('docs/templates');
+      } else {
+        expect(parent!.title).toBe(docsTitle('group', doc.group));
+        expect(parent!.type).toBe('menu_dir');
+        expect(rootOf(parent!)?.name).toBe('docs/components');
+      }
+    }
+  });
+
+  it('同层权重排序后与 registry 顺序一致（菜单顺序 = 上一条/下一条顺序）', () => {
+    const layoutGroup = docsRules.find((rule) => rule.title === docsTitle('group', 'layout'))!;
+    const children = docsRules
+      .filter((rule) => rule.pid === layoutGroup.id)
+      .sort((a, b) => (b.weigh ?? 0) - (a.weigh ?? 0) || a.id - b.id)
+      .map((rule) => rule.path);
+
+    const expected = COMPONENT_DOCS.filter((doc) => doc.group === 'layout').map((doc) => docPath(doc));
+    expect(children).toEqual(expected);
+  });
+
+  it('页面文件与路由形态一致：两个总览页 + 两条动态详情路由，旧单文件已删', () => {
+    for (const page of [
+      'app/pages/admin/components/index.vue',
+      'app/pages/admin/components/[id].vue',
+      'app/pages/admin/templates/index.vue',
+      'app/pages/admin/templates/[id].vue',
+    ]) {
+      expect(existsSync(join(ROOT, page)), `${page} 不存在`).toBe(true);
+    }
+
+    // 旧的 `components.vue` 若被重新加回来，Nuxt 会同时注册 `/admin/components`
+    // 两次（文件 + 目录 index），冲突只在构建期暴露 —— 这里提前拦住。
+    expect(existsSync(join(ROOT, 'app/pages/admin/components.vue'))).toBe(false);
+    expect(existsSync(join(ROOT, 'app/pages/admin/templates.vue'))).toBe(false);
   });
 });
 

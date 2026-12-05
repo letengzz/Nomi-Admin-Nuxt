@@ -18,11 +18,12 @@
  * 四条硬约定：
  *   1. `demos[].file` 指向 `app/docs/demos/**` 的相对路径（如 `icon/01-basic.vue`），
  *      预览与源码都用它取，禁止另存一份手写示例字符串（那是最常见的腐坏点）。
- *   2. `id` 同时是 `?c=` / `?t=` 的取值，因此必须全局唯一、短、小写连字符。
+ *   2. `id` 同时是详情页路径段（`/admin/components/<id>`）与菜单项的 key，
+ *      因此必须全局唯一、短、小写连字符。
  *   3. 所有面向人的文案都是 `{ zh, en }`，不在这里做 i18n key 间接层 ——
  *      文档内容本身就是数据，多一层 key 只会让漏翻更难发现。
- *   4. 组件与模板的 id 也不允许重名：两个中心共用一套 `nomi:v1:*` 键空间，
- *      同一个 id 出现在两边时，`?c=` 与 `?t=` 的心智模型会立刻模糊。
+ *   4. 组件与模板的 id 也不允许重名：两个中心共用一个路径段空间，
+ *      同一个 id 出现在两边时，「这条到底属于哪边」会立刻模糊。
  */
 
 /** API 稳定度：决定这个组件能不能被站外依赖。 */
@@ -138,29 +139,12 @@ export interface DocGroupMeta {
   desc: LocalizedText;
   /** 侧栏排序，小的在前 */
   order: number;
-}
-
-// --- 侧栏目录契约（组件中心 / 模板中心共用）--------------------------------
-//
-// DocsSidebar 是同一个组件被两个中心复用，所以它只认这一层，不认 ComponentDoc
-// 或 TemplateDoc。`searchText` 在 registry 里一次拼好 —— 侧栏不为每个条目
-// 再拼一遍 id/中英名/别名，否则"搜得到"与"搜不到"会各有一套口径。
-
-export interface DocNavItem {
-  id: string;
-  name: LocalizedText;
-  /** 检索文本：id + 中英名 + 描述 + 别名，全部小写 */
-  searchText: string;
-  /** 右侧小徽标（internal / deprecated / 模板类目），public 时留空 */
-  badge?: string;
-}
-
-export interface DocNavSection {
-  key: string;
-  title: LocalizedText;
-  /** 空组时给侧栏的提示文案 */
-  desc?: LocalizedText;
-  docs: DocNavItem[];
+  /**
+   * 菜单图标（`ri:*`）。条目自己是独立的菜单项，但 31 个组件不各挑一个图标 ——
+   * 图标表达「属于哪一组」，条目的区分交给名字；组图标随分组元数据走，
+   * 这样加一个组件不必同时挑图标，也不会出现三个组件共用一个不相关图标。
+   */
+  icon: string;
 }
 
 // --- 模板中心 --------------------------------------------------------------
@@ -222,4 +206,6 @@ export interface TemplateCategoryMeta {
   title: LocalizedText;
   desc: LocalizedText;
   order: number;
+  /** 菜单图标；理由同 `DocGroupMeta.icon` —— 类目承担图标，模板条目不各挑一个。 */
+  icon: string;
 }
