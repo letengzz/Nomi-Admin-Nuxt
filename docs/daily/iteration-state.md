@@ -7,11 +7,11 @@
 
 | 项 | 值 |
 | --- | --- |
-| 当前阶段 | **C**（扩建：模板中心首批 7 类）—— A 于 2026-12-05 A5 收口，B 于 2026-12-05 22:45 收编完成（31/31 + 白名单清零），本次核验通过后正式进 C |
-| 下一片 | **C2**（卡片类：现有 1 件 stat-card，按 §C.2 补 信息卡 / 可折叠卡 / 操作卡 / 骨架卡 中的前 3 件） |
-| 上次运行 | 2026-12-06 06:55（C1 通过：图标类 4/4） |
+| 当前阶段 | **C**（扩建：模板中心首批 7 类）—— A 于 2026-12-05 A5 收口，B 于 2026-12-05 22:45 收编完成（31/31 + 白名单清零），C1 / C2 已通过 |
+| 下一片 | **C3**（横幅类补 3 件：活动横幅 / 顶部提示 info·warn·error / 协议条；顺手改 `nuxt.config.ts` 注释里过期的「38 条」，骨架卡看额度） |
+| 上次运行 | 2026-12-06 07:28（C2 通过：卡片类 4/5，骨架卡顺延） |
 | 连续卡同一门禁 | 0 次 |
-| 未提交文件数 | 0（808cf81 已 push 到 main） |
+| 未提交文件数 | 0（C2 提交已 push 到 main） |
 
 > **B 阶段状态修正（2026-12-06）**：状态文件在 2026-12-05 19:56 停在「下一片 B1（只出盘查表）」，
 > 但同日晚 22:45 / 23:25 的人工会话已完成 B 收编（31 个组件全部登记、`registry/ignore.ts` 差集清零、
@@ -44,15 +44,15 @@
 | 片 | 内容 | 主要落点 | 验收标准 | 状态 |
 | --- | --- | --- | --- | --- |
 | **C1** | 图标类补齐 §C.2 首批 4 件 | `app/docs/registry/template.ts`、`app/docs/demos/template/icon-{button-group,badge,palette}/01-basic.vue`、`shared/constants/seed-data.ts`、`server/database/migrations.ts`、`test/docs-registry.spec.ts` | 4/4 到位，7 项交付字段齐全，菜单/种子/路由三方一致，图标名全部真实存在 | **通过**（2026-12-06；新增 3 件 + 选择器已在，demo 20 格色板 / 7 个动作 / 5+4 徽标） |
-| **C2** | 卡片类补 3 件（信息卡 / 可折叠卡 / 操作卡；骨架卡看 C2 后剩余额度） | `template.ts`、`app/docs/demos/template/{info-card,collapsible-card,action-card}/01-basic.vue`、种子 + 迁移 + 测试节点数 | 同 C1；数字统一等宽、趋势涨红跌绿 | 待执行 |
-| **C3** | 横幅类补 3 件（活动横幅 / 顶部提示 info·warn·error / 协议条） | 同上 | 关闭记忆键必须 `nomi:v1:*` | 待执行 |
+| **C2** | 卡片类补 3 件（信息卡 / 可折叠卡 / 操作卡；骨架卡看 C2 后剩余额度） | `template.ts`、`app/docs/demos/template/{info-card,collapsible-card,action-card}/01-basic.vue`、种子 + 迁移 + 测试节点数 | 同 C1；数字统一等宽、趋势涨红跌绿 | **通过**（2026-12-06；卡片类 4/5：统计卡 + 3 件新条目，7 项字段齐全；同层权重改 40/30/20/10 使菜单序 = registry 序。**骨架卡未做**，本片文件额度已满，留 C3） |
+| **C3** | 横幅类补 3 件（活动横幅 / 顶部提示 info·warn·error / 协议条） | 同上 | 关闭记忆键必须 `nomi:v1:*` | 待执行（另：上片顺延的骨架卡，视额度插做） |
 | **C4** | 图表类补 4 件（折线 / 柱 / 环形 / 进度环 拆成独立条目；组合图看情况） | 同上 | 零依赖 SVG，不进 echarts | 待执行 |
 | **C5** | 日历类补 2 件（周视图日程条 / 日期范围快捷选择） | 同上 | "今天"按本地时区，不用 UTC 日界 | 待执行 |
 | **C6** | 拖拽类补 3 件（拖拽上传 / 看板三列 / 可调宽分栏） | 同上 | 键盘可达（↑↓ + 空格）与鼠标拖拽同等对待 | 待执行 |
 | **C7** | 富文本类补 3 件（工具栏配置 / 只读态 / HTML 净化展示） | 同上 | 展示侧必须走已有 `safeRichHtml` | 待执行 |
 
 > C 阶段收口标准（v3 §1）：7 类各自的 §C.2 首批条目到位、每条 7 项字段齐全、demo 能粘到空白页直接跑。
-> 当前 10/29（4 图标 + 其余 6 类各 1）。数字只用于定位"还差多少"，不用来邀功。
+> 当前 13/29（图标 4 + 卡片 4 + 其余 5 类各 1）。数字只用于定位"还差多少"，不用来邀功。
 
 ## 四、阶段 D 入口
 
@@ -70,6 +70,7 @@
 | 2026-12-05 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（client bundle 97 图标，未增长） | ✅ 37/38 套件（497 passed \| 3 skipped，11.78s）；另单跑 `test/icon-system.spec.ts` 5/5 | A4；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线，报 `VM init failed: macOS 13 < 14`） |
 | 2026-12-05 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（22.7s，client bundle 97 图标） | ✅ 39/40 套件（511 passed \| 3 skipped，20.47s；新增 2 条全绿）；另单跑 `test/icon-system.spec.ts` 5/5 | A5；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线：`[sass] Dispatcher closed before compilation completed`，`tokens.scss`） |
 | 2026-12-06 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（client bundle 119 → 124 图标 / 33.37KB） | ✅ 39/40 套件（529 passed \| 3 skipped，18.96s）；另单跑 `docs-registry + icon-system + docs-demo` 37/37 | C1；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线，`[sass] Dispatcher closed before compilation completed`） |
+| 2026-12-06 | ✅ exit 0 | ✅ exit 0 | ✅ exit 0（client bundle 124 → 126 图标 / 33.78KB） | ✅ 39/40 套件（529 passed \| 3 skipped，18.51s）；另单跑 `docs-registry + docs-demo + icon-system` 37/37 | C2；唯一 fail 仍是 `app.spec.ts`（已知 sass 基线，同上） |
 
 > 已知基线（不算回归，标「已知」即可）：macOS 13 上 `sass-embedded` 阻断 `nuxt build` / `generate:demo`；`app.spec.ts` 因同源失败。
 > 跑 vitest / eslint 必须加 `NODE_OPTIONS=""`：本机注入的 `node-language-shim.cjs` 会把它弄崩成 `write EPIPE` 或无输出的退出码 137
@@ -95,12 +96,15 @@
 | D-14 | B 阶段是否还需要补一份"31 条盘查表"文档 | 不补：盘查表的内容已经在 registry 本体里（id / 分组 / stability / demo 数 / 缺项由测试兜住），再抄一份文字表等于给"有哪些组件"造第二份真相。状态文件在本节顶部留了修正说明 | 已按默认执行（2026-12-06） |
 | D-15 | 图标按钮组是否做"互斥切换组"（显示密度 / 视图切换） | 不做：`NomiIconButton` 的 `active` 只是视觉态，没有 `aria-pressed`，做成切换组读屏用户听不出当前档位。要做先给组件补 aria-pressed（属 B 阶段"组件行为变更"，单独立项），再回来加模板 | 待用户决策（默认不做） |
 | D-16 | 语义色没有 utility 类（`uno.config.ts` 的 theme 只有品牌色阶，无 `text-danger` 这类） | 色板只给 CSS 变量名（`var(--danger)`），不手写十六进制，也不在模板里造 utility。若将来要 utility，应改 uno theme，而不是散落在页面里 | 已按默认执行，可推翻 |
-| D-17 | `app/pages/admin/templates/index.vue` 头部注释仍写「7 个类目、7 个模板」，实际已 10 条 | 本片已用满 8 文件额度，未顺手改；下次 C2 改动该文件时一并把「7 个模板」改成「10 条」 | 待办（C2 顺手） |
+| D-17 | `app/pages/admin/templates/index.vue` 头部注释仍写「7 个类目、7 个模板」，实际已 10 条 | 本片已用满 8 文件额度，未顺手改；下次 C2 改动该文件时一并把「7 个模板」改成「10 条」 | 已修（C2 改成「13 个模板，条目数从 `TEMPLATE_DOCS` 取」） |
+| D-18 | `nuxt.config.ts` 的 `DEMO_PRERENDER_ROUTES` 注释仍写「38 条里漏一条…」，实际条目已 44 条 | 注释里的数字不是契约（契约是 `...docPaths()` 这一行，测试也断言它），不带信息收益的纯注释改动不占本片额度 | 待办（C3 改该文件时顺手把数字改成「由 docPaths() 派生」，不再写具体条数） |
+| D-19 | 可折叠卡用 `<details>` 还是受控折叠（button + aria-expanded + v-show） | 受控折叠：折叠状态本来就是**可序列化的一份数据**（要按 id 记忆、要能被页面"全部展开/收起"批量改），`<details>` 把状态锁在 DOM 属性里，外部只能靠 ref 摸；代价是键盘与语义要自己写全（aria-expanded / aria-controls / region 命名），已在 demo 里落齐 | 已按默认执行，可推翻 |
 
 ## 七、运行日志（每次一行，最新的在最上面）
 
 | 时间 | 阶段/片 | 结果 | 文件数 | 备注 |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 07:28 | C / C2 | 通过 | 8（新增 3 + 改 5） | 卡片类 4/5：新增 info-card / collapsible-card / action-card，7 项字段齐全；同层权重改 40/30/20/10 保证菜单序 = registry 序；种子 55 → 58 节点、新迁移 `2026-12-06-sync-docs-menu-tree-c2`；骨架卡因文件额度顺延 C3。顺带修 `templates/index.vue` 的「7 个模板」注释（D-17 关单） |
 | 2026-12-06 06:55 | C / C1 | 通过 | 8（新增 3 + 改 5） | 图标类 4/4：新增 icon-button-group / icon-badge / icon-palette，7 项字段齐全；种子补 3 节点（52→55）、迁移抽成 `syncDocsMenuTree` 并登记新迁移；顺带修 `docs-demo.spec.ts` 的等待方式（空 tick 改真实时间，新增 demo 后跑全量必红）。提交 `808cf81`，已 push main（CI 未回读：本机无 gh） |
 | 2026-12-05 19:56 | A / A5（收口） | 通过 | 4（新增 3 + 改 1） | 反漂移 13 条（双向孤儿 / source 存在 / demo 存在且目录=id / props⊆源码 / id 唯一 / public≥2 demo / 预渲染已登记 / 两份 glob 同源）+ 端到端真挂载（预览 4 个真图标 + 代码块逐字等于源文件）；顺带修 `DocsCodeBlock` 折叠默认值恒失效。**A 阶段 5 片全部通过**。已提交 `85a533d` 并推送 main（CI 结果未回读） |
 | 2026-12-05 14:40 | A / A4 | 通过 | 4（新增 2 + 改 2） | `DocsShell` 一份 DOM 换定位（≤800px fixed 抽屉 + 遮罩 + Esc + 选中即关 + 自管滚动锁）+ `DocsStateNote` 三态件 + 侧栏选中/命中暗色倒挂修复 |
