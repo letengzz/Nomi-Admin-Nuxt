@@ -153,7 +153,9 @@
       "notices": "通知公告",
       "monitor": "系统监控",
       "onlineUsers": "在线用户",
-      "systemLogs": "系统日志"
+      "systemLogs": "系统日志",
+      "components": "组件中心",
+      "templates": "模板中心"
     },
     "header": {
       "menu": "主导航",

@@ -151,10 +151,12 @@
       "profile": "Profile",
       "languages": "Languages",
       "notices": "Notices",
-      "monitor": "System Monitor",
-      "onlineUsers": "Online Users",
-      "systemLogs": "System Logs"
-    },
+ "monitor": "System Monitor",
+ "onlineUsers": "Online Users",
+ "systemLogs": "System Logs",
+ "components": "Components",
+ "templates": "Templates"
+},
     "header": {
       "menu": "Main navigation",
       "more": "More actions",

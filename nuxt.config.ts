@@ -59,9 +59,12 @@ const DEMO_PRERENDER_ROUTES = [
   '/admin/monitor/logs',
   '/admin/profile',
   '/admin/notice/create',
-  // 组件中心走单路由 + `?c=`（docs/项目迭代主提示词_v3.md §3 A.1）：
-  // 换组件只改 query，所以这里只需登记这一条，条目增长不会再动清单。
+  // 组件中心 / 模板中心都走单路由 + query（docs/项目迭代主提示词_v3.md §3 A.1、§5 C.1）：
+  // 换组件只改 `?c=`、换模板只改 `?t=`，所以每个中心只需登记这一条裸路径，
+  // 条目增长不会再动清单。带 query 的变体**一律不登记** —— 静态站只认这里的字面量，
+  // 登记 `?c=` 变体既没用（每加一条都要改配置），也会让清单本身失去可信度。
   '/admin/components',
+  '/admin/templates',
 ];
 
 /**

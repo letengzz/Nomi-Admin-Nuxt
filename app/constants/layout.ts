@@ -126,6 +126,14 @@ export const MENU_LIST: readonly NomiMenuItem[] = [
       { path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'ri:file-text-line' },
     ],
   },
+  // 设计资产：组件中心与模板中心是两条**独立的一级入口**，不塞进「系统管理」。
+  //
+  // 理由：它们是"代码的投影"，不属于任何业务模块，也不受任何业务权限约束 ——
+  // 放进系统管理会让「看有哪些组件」看起来像一项管理职能；而放进业务分组更是
+  // 无解，因为它没有领域模型。两条并列，也正好对应用户要的两个"目录"。
+  // 图标不参与登记（文档站自身 UI 豁免），但菜单图标属于业务菜单，必须真实存在。
+  { path: '/admin/components', title: 'layout.menu.components', icon: 'ri:apps-2-line' },
+  { path: '/admin/templates', title: 'layout.menu.templates', icon: 'ri:layout-masonry-line' },
   // 个人中心**刻意不在菜单里**：它是「我是谁」的页面，入口只在右上角用户下拉框
   // （NomiUserMenu）。放进菜单会和「系统管理」并列成一个业务模块，但它不属于
   // 任何模块；详见下方的 HIDDEN_MENU_LIST。

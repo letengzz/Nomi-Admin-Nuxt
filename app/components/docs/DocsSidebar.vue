@@ -1,16 +1,20 @@
 <script setup lang="ts">
 /**
- * 文档站侧栏：分组 + 搜索 + 折叠记忆（A3）。
+ * 文档站侧栏：分组 + 搜索 + 折叠记忆（A3），2026-12-05 起**两个中心共用**。
  *
  * 三个决定：
  *
- * ① **检索口径只有一处**：这里不自己写 filter，直接调 `searchDocs`（registry/index.ts）。
- *    A1 就把函数放好了，A3 只是接上 UI —— 如果侧栏另写一套 includes，等 A5 的反漂移
- *    测试和页面内搜索各用一套时，"搜不到"会变成三个地方各修一遍。
+ * ① **检索口径只有一处**：这里不自己写 filter，直接调 `filterNavSections`
+ *    （registry/index.ts）。侧栏只认 `DocNavSection`，不认 ComponentDoc / TemplateDoc ——
+ *    组件中心与模板中心的分组维度不同（组件按 base/layout/business，模板按 7 类目），
+ *    但"目录长什么样、怎么搜、折叠怎么记"必须完全一样，否则用户在两个中心之间
+ *    换页时要重新学一遍交互。
  *
- * ② **折叠状态存 `nomi:v1:docs-nav`**（版本化键由 utils/storage-key 生成，不手写字符串）：
- *    刷新后保留，换 schema 版本自动丢弃。搜索时**强制展开** —— 搜出来的结果被折叠
- *    藏起来，等于搜索失败。
+ * ② **折叠状态存 `nomi:v1:*`**（版本化键由 utils/storage-key 生成，不手写字符串）：
+ *    刷新后保留，换 schema 版本自动丢弃。`navKey` 由页面传入（组件中心 `docs-nav`、
+ *    模板中心 `docs-tpl-nav`），两边各记各的折叠状态 —— 共用一个键会出现
+ *    "在组件中心折叠了 chart，到模板中心发现图标类目也没了"。
+ *    搜索时**强制展开**：搜出来的结果被折叠藏起来，等于搜索失败。
  *
  * ③ **命中片段用分段渲染而不是 v-html**：高亮只是把字符串切成"命中的 / 未命中的"，
  *    用 `v-for` 出 `<mark>` 就够了，没必要为此开一个 HTML 注入面。
@@ -21,14 +25,28 @@
 import { computed, ref } from 'vue';
 import { useStorage } from '@vueuse/core';
 import NomiIcon from '../base/NomiIcon.vue';
-import { searchDocs, type DocGroupSection } from '../../docs/registry';
+import { filterNavSections, type DocNavSection } from '../../docs/registry';
 import { storageKey } from '../../utils/storage-key';
 
-const props = defineProps<{
-  sections: DocGroupSection[];
-  /** 当前条目 id；`?c=` 非法时为空，此时没有任何一项高亮 */
-  activeId?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    sections: DocNavSection[];
+    /** 当前条目 id；`?c=` / `?t=` 非法时为空，此时没有任何一项高亮 */
+    activeId?: string;
+    /** 折叠记忆的存储键名（不含 `nomi:v1:` 前缀）；两个中心各用一个 */
+    navKey?: string;
+    /** 导航区的 aria-label 与搜索框的 aria-label */
+    label?: string;
+    /** 搜索框占位文案 */
+    placeholder?: string;
+  }>(),
+  {
+    activeId: '',
+    navKey: 'docs-nav',
+    label: '文档目录',
+    placeholder: '搜索条目 / 别名',
+  },
+);
 
 const emit = defineEmits<{ select: [id: string] }>();
 
@@ -36,7 +54,7 @@ const keyword = ref('');
 const searching = computed(() => keyword.value.trim().length > 0);
 
 /** 只持久化"折叠了哪些组"，其余状态（搜索词）刻意不存：下次打开应该看到完整目录。 */
-const navState = useStorage<{ collapsed: string[] }>(storageKey('docs-nav'), { collapsed: [] });
+const navState = useStorage<{ collapsed: string[] }>(storageKey(props.navKey), { collapsed: [] });
 
 const collapsedKeys = computed<Set<string>>(() => new Set(navState.value?.collapsed ?? []));
 
@@ -53,19 +71,12 @@ function toggleGroup(key: string): void {
   navState.value = { ...navState.value, collapsed: [...next] };
 }
 
-const hitIds = computed(() => new Set(searchDocs(keyword.value).map((doc) => doc.id)));
-
 /**
  * 未搜索时保留全部组（空组显示"待收编"，让人看到还没开始的能力域）；
- * 搜索时只留有命中的组，并把组内文档也过滤掉。
+ * 搜索时只留有命中的组，组内条目也已过滤。
  */
 const visibleSections = computed(() =>
-  props.sections
-    .map((section) => ({
-      meta: section.meta,
-      docs: searching.value ? section.docs.filter((doc) => hitIds.value.has(doc.id)) : section.docs,
-    }))
-    .filter((section) => !searching.value || section.docs.length > 0),
+  searching.value ? filterNavSections(props.sections, keyword.value) : props.sections,
 );
 
 const hitCount = computed(() =>
@@ -99,15 +110,15 @@ function highlight(text: string): TextSegment[] {
 </script>
 
 <template>
-  <nav class="docs-sidebar" aria-label="组件列表">
+  <nav class="docs-sidebar" :aria-label="label">
     <div class="docs-sidebar__search">
       <NomiIcon icon="ri:search-line" :size="14" />
       <input
         v-model="keyword"
         type="search"
         class="docs-sidebar__input"
-        placeholder="搜索组件 / 别名"
-        aria-label="搜索组件"
+        :placeholder="placeholder"
+        :aria-label="label"
         @keydown.esc="keyword = ''"
       />
       <button
@@ -123,23 +134,23 @@ function highlight(text: string): TextSegment[] {
 
     <p v-if="searching" class="docs-sidebar__hint">命中 {{ hitCount }} 条</p>
 
-    <section v-for="section in visibleSections" :key="section.meta.key" class="docs-sidebar__group">
+    <section v-for="section in visibleSections" :key="section.key" class="docs-sidebar__group">
       <button
         type="button"
         class="docs-sidebar__title"
-        :aria-expanded="!isCollapsed(section.meta.key)"
+        :aria-expanded="!isCollapsed(section.key)"
         :disabled="!section.docs.length"
-        @click="toggleGroup(section.meta.key)"
+        @click="toggleGroup(section.key)"
       >
         <NomiIcon
-          :icon="isCollapsed(section.meta.key) ? 'ri:arrow-right-s-line' : 'ri:arrow-down-s-line'"
+          :icon="isCollapsed(section.key) ? 'ri:arrow-right-s-line' : 'ri:arrow-down-s-line'"
           :size="14"
         />
-        <span class="docs-sidebar__title-text">{{ section.meta.title.zh }}</span>
+        <span class="docs-sidebar__title-text">{{ section.title.zh }}</span>
         <span class="docs-sidebar__count">{{ section.docs.length }}</span>
       </button>
 
-      <ul v-if="section.docs.length && !isCollapsed(section.meta.key)" class="docs-sidebar__list">
+      <ul v-if="section.docs.length && !isCollapsed(section.key)" class="docs-sidebar__list">
         <li v-for="doc in section.docs" :key="doc.id">
           <button
             type="button"
@@ -155,15 +166,13 @@ function highlight(text: string): TextSegment[] {
                 <template v-else>{{ segment.text }}</template>
               </template>
             </span>
-            <span v-if="doc.stability !== 'public'" class="docs-sidebar__badge">{{
-              doc.stability
-            }}</span>
+            <span v-if="doc.badge" class="docs-sidebar__badge">{{ doc.badge }}</span>
           </button>
         </li>
       </ul>
 
       <p v-else-if="!section.docs.length" class="docs-sidebar__empty">
-        {{ section.meta.desc.zh }} · 待收编
+        {{ section.desc?.zh }} · 待收编
       </p>
     </section>
 

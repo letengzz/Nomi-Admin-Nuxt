@@ -91,6 +91,15 @@ export const SEED_RULES: readonly RuleSeed[] = [
   { id: 35, pid: 60, type: 'menu', name: 'system/log', path: '/admin/monitor/logs', title: 'layout.menu.systemLogs', icon: 'ri:file-text-line', weigh: 50 },
   { id: 36, pid: 35, type: 'button', name: 'system/log/index', path: '', title: 'auth.action.view' },
 
+  // 设计资产：组件中心 / 模板中心。
+  //
+  // 权重 20 / 19 落在系统监控(65)之后：它们不是日常作业页面，但要让维护者
+  // "随时能点开"，所以不做成隐藏页。两个节点是 menu 型而非 menu_dir，
+  // 目录本身在页面里（DocsSidebar），路由只有一个（`?c=` / `?t=` 换条目），
+  // 因此**不需要**也没有子节点 —— 加子节点等于给 query 再造一套路由。
+  { id: 69, pid: 0, type: 'menu', name: 'docs/components', path: '/admin/components', title: 'layout.menu.components', icon: 'ri:apps-2-line', weigh: 20 },
+  { id: 70, pid: 0, type: 'menu', name: 'docs/templates', path: '/admin/templates', title: 'layout.menu.templates', icon: 'ri:layout-masonry-line', weigh: 19 },
+
   // 语言管理：菜单权重落在日志(20)与设置(10)之间
   { id: 47, pid: 15, type: 'menu', name: 'system/language', path: '/admin/system/languages', title: 'layout.menu.languages', icon: 'ri:translate-2', weigh: 15 },
   { id: 48, pid: 47, type: 'button', name: 'system/language/index', path: '', title: 'auth.action.view' },
@@ -136,6 +145,7 @@ export const SEED_ROLES: readonly RoleSeed[] = [
       35, 36, 47, 48, 49, 50, 51,
       60, 61, 62, 63,
       37, 38, 39,
+      69, 70,
     ],
   },
   // 普通用户：只有仪表盘和个人中心。角色本身就是「最小权限」的表达，

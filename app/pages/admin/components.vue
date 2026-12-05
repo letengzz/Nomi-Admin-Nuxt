@@ -10,6 +10,11 @@
  * 这一片（A4）把三栏骨架换成 DocsShell，并补齐空态 / 错态：
  * 页面自己不再持有任何布局盒子 —— 抽屉、遮罩、滚动锁都在骨架里，
  * 这里只负责「取哪一条 + 渲染哪几段」。
+ *
+ * 2026-12-05：模板条目与组件条目**同表不同形态**（`DocEntry` 判别联合，
+ * registry 仍是一张表、一套出口，见 docs/每日更新提示词.md §4.6）。
+ * 组件中心只渲染前三组（base / layout / business）；`?c=` 指向模板 id 时
+ * 走"找不到这个条目"的错态，而不是把模板页的字段塞进来渲染。
  */
 import { computed } from 'vue';
 import DocsApiTable from '../../components/docs/DocsApiTable.vue';
@@ -18,12 +23,14 @@ import DocsShell from '../../components/docs/DocsShell.vue';
 import DocsSidebar from '../../components/docs/DocsSidebar.vue';
 import DocsStateNote from '../../components/docs/DocsStateNote.vue';
 import {
-  ALL_DOCS,
+  componentNavSections,
   findDoc,
   firstDocId,
-  groupDocs,
+  isComponentDoc,
   registryStats,
-  type DocGroupSection,
+  COMPONENT_DOCS,
+  type ComponentDoc,
+  type DocNavSection,
 } from '../../docs/registry';
 
 definePageMeta({ layout: 'admin' });
@@ -33,9 +40,9 @@ useHead({ title: '组件中心 · Nomi Admin' });
 const route = useRoute();
 const router = useRouter();
 
-const sections = computed<DocGroupSection[]>(() => groupDocs());
+const sections = computed<DocNavSection[]>(() => componentNavSections());
 const stats = computed(() => registryStats());
-const total = computed(() => ALL_DOCS.length);
+const total = computed(() => COMPONENT_DOCS.length);
 
 /**
  * `?c=` 是唯一的选中来源。缺省时回落第一条，但**不回写 URL**：
@@ -45,10 +52,17 @@ const total = computed(() => ALL_DOCS.length);
 const activeId = computed<string | undefined>(() => {
   const query = route.query.c;
   const id = Array.isArray(query) ? query[0] : query;
-  return id || firstDocId();
+  return id || firstDocId('base');
 });
 
-const active = computed(() => findDoc(activeId.value));
+/**
+ * `findDoc` 返回的是 `DocEntry`（可能是模板），这里必须判形态再收窄：
+ * `?c=stat-card` 在类型上不是错误输入，只有运行时的 group 能判定它不属于本页。
+ */
+const active = computed<ComponentDoc | undefined>(() => {
+  const doc = findDoc(activeId.value);
+  return doc && isComponentDoc(doc) ? doc : undefined;
+});
 
 function select(id: string): void {
   if (id === activeId.value) return;
@@ -57,7 +71,7 @@ function select(id: string): void {
 
 /** 错态里的「看第一条」：registry 空时无事可做，故只在有第一条时才渲染按钮。 */
 function selectFirst(): void {
-  const id = firstDocId();
+  const id = firstDocId('base');
   if (id) select(id);
 }
 </script>
@@ -65,19 +79,26 @@ function selectFirst(): void {
 <template>
   <DocsShell :active-id="activeId" :title="active?.name.zh">
     <template #sidebar>
-      <DocsSidebar :sections="sections" :active-id="activeId" @select="select" />
+      <DocsSidebar
+        :sections="sections"
+        :active-id="activeId"
+        label="组件目录"
+        placeholder="搜索组件 / 别名"
+        @select="select"
+      />
     </template>
 
     <p class="docs-stats">
       已登记 <strong>{{ total }}</strong> 条 · base {{ stats.base }} / layout {{ stats.layout }} /
-      business {{ stats.business }} / template {{ stats.template }}
+      business {{ stats.business }}
+      <NuxtLink class="docs-link" to="/admin/templates">整块组合（卡片 / 横幅 / 图表…）→ 模板中心</NuxtLink>
     </p>
 
     <DocsStateNote v-if="!total" icon="ri:inbox-line" title="registry 还是空的">
       <p>
         组件中心的数据来自 <code>app/docs/registry/</code>，目前一条都没登记。补条目 = 在
-        <code>base.ts</code> / <code>layout.ts</code> 里加一条 <code>ComponentDoc</code>，再在
-        <code>app/docs/demos/</code> 下放对应的源文件。
+        <code>base.ts</code> / <code>layout.ts</code> / <code>business.ts</code> 里加一条
+        <code>ComponentDoc</code>，再在 <code>app/docs/demos/</code> 下放对应的源文件。
       </p>
     </DocsStateNote>
 
@@ -142,6 +163,22 @@ function selectFirst(): void {
 
 .docs-stats strong {
   color: var(--fg);
+}
+
+/* 指向模板中心的入口：不做成按钮，因为它不是本页的主行动点，
+   只是回答"我想找的是卡片/横幅那一类，在哪"。 */
+.docs-link {
+  margin-left: var(--sp-3, 12px);
+  color: var(--brand-600);
+  text-decoration: none;
+}
+
+.docs-link:hover {
+  text-decoration: underline;
+}
+
+html.dark .docs-link {
+  color: var(--brand-500);
 }
 
 .docs-head {

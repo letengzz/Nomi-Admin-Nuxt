@@ -1036,6 +1036,54 @@ async function addSoftDeleteColumns(pool: Pool): Promise<void> {
   }
 }
 
+/**
+ * 14) 组件中心 / 模板中心入口。
+ *
+ * 全新库由 `SEED_RULES` 写入（id 69 / 70），这里补**已有安装**：按 name 查得到就跳过，
+ * 所以两边不会打架。两个节点都是 `menu` 型、`pid = 0`、无子节点 —— 目录本身在页面里
+ * （DocsSidebar），路由只有一条（`?c=` / `?t=` 换条目）。
+ *
+ * 授权锚点用 dashboard：这两个页面是"代码的投影"，不读业务数据、不写任何东西，
+ * 任何能看到后台首页的角色都该看得到；用「能看用户列表」当锚点会把读者限定成管理员，
+ * 而维护者/前端同事往往没有那个权限。
+ */
+async function addDocsCentersMenu(pool: Pool): Promise<void> {
+  const ts = Math.floor(Date.now() / 1000);
+  const entries = [
+    {
+      name: 'docs/components',
+      title: 'layout.menu.components',
+      path: '/admin/components',
+      icon: 'ri:apps-2-line',
+      weigh: 20,
+    },
+    {
+      name: 'docs/templates',
+      title: 'layout.menu.templates',
+      path: '/admin/templates',
+      icon: 'ri:layout-masonry-line',
+      weigh: 19,
+    },
+  ] as const;
+
+  const ids: number[] = [];
+  for (const entry of entries) {
+    let id = await ruleIdByName(pool, entry.name);
+    if (!id) {
+      const [inserted] = await pool.query<ResultSetHeader>(
+        "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (0, 'menu', ?, ?, ?, ?, ?, 1, ?, ?)",
+        [entry.title, entry.name, entry.path, entry.icon, entry.weigh, ts, ts],
+      );
+      id = inserted.insertId;
+    }
+    if (id) ids.push(id);
+  }
+
+  await grantRulesToRolesWith(pool, 'dashboard', ids);
+  // 菜单标题是词条键（layout.menu.components / templates），词条不落库语言管理里就改不了。
+  await syncLanguageSeedEntries(pool);
+}
+
 const MIGRATIONS: readonly Migration[] = [
   { name: '2026-11-15-drop-user-type', run: dropUserType },
   { name: '2026-11-15-add-user-department', run: addUserDepartment },
@@ -1112,6 +1160,8 @@ const MIGRATIONS: readonly Migration[] = [
   { name: '2026-11-26-add-soft-delete', run: addSoftDeleteColumns },
   // 图标系统：内联 SVG 短名（dashboard 等）迁到 Iconify 的 ri:*，老库菜单不再丢图标。
   { name: '2026-12-04-icon-system-remix', run: migrateLegacyIcons },
+  // 组件中心 / 模板中心入口落库（老库补菜单 + 词条），与 SEED_RULES 的 id 69/70 等价。
+  { name: '2026-12-05-add-docs-centers-menu', run: addDocsCentersMenu },
 ];
 
 /**
