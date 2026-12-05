@@ -1259,6 +1259,9 @@ const MIGRATIONS: readonly Migration[] = [
   // 图标类模板补齐 3 件（icon-button-group / icon-badge / icon-palette）后，老库要跟上：
   // 迁移记录表里上一条已标记执行过，不会重跑，所以必须单独登记一次。
   { name: '2026-12-06-sync-docs-menu-tree', run: syncDocsMenuTree },
+  // 卡片类模板补齐 3 件（info-card / collapsible-card / action-card），同理再登记一次；
+  // 仍是同一个 `syncDocsMenuTree`（语义是"把库内 docs 段校正到种子"，不按批次分实现）。
+  { name: '2026-12-06-sync-docs-menu-tree-c2', run: syncDocsMenuTree },
 ];
 
 /**

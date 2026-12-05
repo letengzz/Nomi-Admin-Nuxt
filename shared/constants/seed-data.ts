@@ -159,14 +159,17 @@ export const SEED_RULES: readonly RuleSeed[] = [
   { id: 112, pid: 70, type: 'menu_dir', name: 'docs/templates/drag', path: '#docs-templates-drag', title: 'docs:cat/drag', icon: 'ri:drag-drop-line', weigh: 20 },
   { id: 113, pid: 70, type: 'menu_dir', name: 'docs/templates/rich-text', path: '#docs-templates-rich-text', title: 'docs:cat/rich-text', icon: 'ri:text', weigh: 10 },
 
-  // 模板（10）：图标类 4 条（v3 §C.2 首批已补齐），卡片 / 横幅 / 图表 / 日历 / 拖拽 / 富文本 各 1 条。
+  // 模板（13）：图标类 4 条、卡片类 4 条（v3 §C.2 首批已补齐），横幅 / 图表 / 日历 / 拖拽 / 富文本 各 1 条。
   // 权重按 registry 顺序递减：菜单顺序 = 上一条/下一条顺序，两处不一致时用户会
   // 在"下一篇"上点出一个跳序的目录。
   { id: 114, pid: 107, type: 'menu', name: 'docs/templates/icon-picker', path: '/admin/templates/icon-picker', title: 'docs:doc/icon-picker', icon: 'ri:apps-line', weigh: 40 },
   { id: 121, pid: 107, type: 'menu', name: 'docs/templates/icon-button-group', path: '/admin/templates/icon-button-group', title: 'docs:doc/icon-button-group', icon: 'ri:apps-line', weigh: 30 },
   { id: 122, pid: 107, type: 'menu', name: 'docs/templates/icon-badge', path: '/admin/templates/icon-badge', title: 'docs:doc/icon-badge', icon: 'ri:apps-line', weigh: 20 },
   { id: 123, pid: 107, type: 'menu', name: 'docs/templates/icon-palette', path: '/admin/templates/icon-palette', title: 'docs:doc/icon-palette', icon: 'ri:apps-line', weigh: 10 },
-  { id: 115, pid: 108, type: 'menu', name: 'docs/templates/stat-card', path: '/admin/templates/stat-card', title: 'docs:doc/stat-card', icon: 'ri:bar-chart-box-line', weigh: 10 },
+  { id: 115, pid: 108, type: 'menu', name: 'docs/templates/stat-card', path: '/admin/templates/stat-card', title: 'docs:doc/stat-card', icon: 'ri:bar-chart-box-line', weigh: 40 },
+  { id: 124, pid: 108, type: 'menu', name: 'docs/templates/info-card', path: '/admin/templates/info-card', title: 'docs:doc/info-card', icon: 'ri:bar-chart-box-line', weigh: 30 },
+  { id: 125, pid: 108, type: 'menu', name: 'docs/templates/collapsible-card', path: '/admin/templates/collapsible-card', title: 'docs:doc/collapsible-card', icon: 'ri:bar-chart-box-line', weigh: 20 },
+  { id: 126, pid: 108, type: 'menu', name: 'docs/templates/action-card', path: '/admin/templates/action-card', title: 'docs:doc/action-card', icon: 'ri:bar-chart-box-line', weigh: 10 },
   { id: 116, pid: 109, type: 'menu', name: 'docs/templates/notice-banner', path: '/admin/templates/notice-banner', title: 'docs:doc/notice-banner', icon: 'ri:notification-3-line', weigh: 10 },
   { id: 117, pid: 110, type: 'menu', name: 'docs/templates/mini-chart', path: '/admin/templates/mini-chart', title: 'docs:doc/mini-chart', icon: 'ri:line-chart-line', weigh: 10 },
   { id: 118, pid: 111, type: 'menu', name: 'docs/templates/month-calendar', path: '/admin/templates/month-calendar', title: 'docs:doc/month-calendar', icon: 'ri:calendar-line', weigh: 10 },

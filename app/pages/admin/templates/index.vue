@@ -2,8 +2,8 @@
 /**
  * 模板中心 · 总览（`/admin/templates`）。
  *
- * 与组件中心同构：7 个类目、7 个模板，每个模板一个独立页面
- * `/admin/templates/<id>`。类目在这里既是一层菜单，也是总览页的分组标题 ——
+ * 与组件中心同构：7 个类目、13 个模板（条目数从 `TEMPLATE_DOCS` 取，不写死在这里），
+ * 每个模板一个独立页面 `/admin/templates/<id>`。类目在这里既是一层菜单，也是总览页的分组标题 ——
  * 两处都从 `TEMPLATE_CATEGORY_META` 取，不另立一份"显示用的类目顺序"。
  */
 import { computed } from 'vue';

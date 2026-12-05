@@ -27,7 +27,10 @@ export const TEMPLATE_CATEGORY_META: readonly TemplateCategoryMeta[] = [
     order: 2,
     icon: 'ri:bar-chart-box-line',
     title: { zh: '卡片', en: 'Cards' },
-    desc: { zh: '统计卡 / 信息卡 / 操作卡', en: 'Stat, info and action cards' },
+    desc: {
+      zh: '统计卡 / 信息卡 / 可折叠卡 / 操作卡',
+      en: 'Stat, info, collapsible and action cards',
+    },
   },
   {
     key: 'banner',
@@ -355,6 +358,202 @@ export interface PaletteSize {
     ],
     since: '0.1.0',
     keywords: ['卡片', 'card', '统计', '指标', 'kpi', '趋势'],
+  },
+  {
+    id: 'info-card',
+    group: 'template',
+    category: 'card',
+    name: { zh: '信息卡', en: 'Info card' },
+    desc: {
+      zh: '只读的「标签 → 值」信息块：标题行带状态徽标，空值显示占位而不是留白，长值两行截断、可复制；数字用等宽字形纵向对齐。',
+      en: 'A read-only label/value block: a status chip on the header, a visible placeholder for empty values, two-line clamping with copy for long values, and tabular figures so numbers line up.',
+    },
+    scenario: {
+      fit: {
+        zh: '详情页右侧摘要、订单快照、用户档案——字段在 8 个以内、值有长有短、整体只读的位置。',
+        en: 'Detail-page summaries, order snapshots, user profiles: up to eight fields, values of mixed length, read-only overall.',
+      },
+      avoid: {
+        zh: '字段超过 12 个、或需要编辑时别用：那是描述列表（`el-descriptions`）与表单的活；卡片一多，纵向空间会被卡片边距吃掉，扫描成本反而高于一张表。',
+        en: 'Do not use it for more than twelve fields or anything editable; that is el-descriptions and form territory, and a wall of cards spends its vertical space on margins instead of information.',
+      },
+    },
+    deps: [
+      'app/components/base/NomiIcon.vue（标题与复制图标）',
+      'app/utils/clipboard（`copyText`，http 内网下退回 execCommand）',
+      'design tokens（`--bg` / `--border` / `--fg-muted` / `--radius-lg`）',
+    ],
+    dataContract: `/** 一行字段：值只有 null / 空串两种"暂无"，不用 undefined */
+export interface InfoField {
+  /** 稳定 key：v-for key 与「复制哪一个」的标识 */
+  key: string;
+  /** 字段名，≤800px 时移到值的上方 */
+  label: string;
+  /** 已格式化好的值；null 或 '' 一律渲染成「—」+ 视觉隐藏的「暂无」 */
+  value: string | null;
+  /** 长文本两行截断，完整值挂 title，DOM 里仍是全文 */
+  multiline?: boolean;
+  /** 行尾给复制按钮（订单号、邀请码这类会被取走的值） */
+  copyable?: boolean;
+  /** 数字 / 金额 / 编码：等宽字形，多张卡纵向才对得齐 */
+  numeric?: boolean;
+}
+
+export interface InfoCardData {
+  id: string;
+  /** 真实存在的 ri:* 名字 */
+  icon: string;
+  title: string;
+  /** 标题右侧状态；不给就不渲染徽标 */
+  status?: { label: string; tone: 'brand' | 'warn' | 'danger' | 'neutral' };
+  fields: InfoField[];
+}`,
+    a11y: {
+      zh: '卡片是 `<section aria-labelledby>` 绑定标题；「标签 → 值」用真 `dl`（读屏念成一对，而不是两段无关文本）；空值渲染「—」并配一句视觉隐藏的「暂无」，不让读屏只念一个破折号；复制按钮的 `aria-label` 写明复制什么，结果由 `aria-live` 播报且不抢焦点；标签 `--fg-muted`、值 `--fg`，正文对比度按 4.5:1 校验。',
+      en: 'The card is a section labelled by its heading; label/value pairs use a real dl so each pair is announced together; empty values render a dash plus a visually hidden "none" so screen readers never read a lone dash; copy buttons are labelled with what they copy and announce the result via aria-live without stealing focus; muted labels and full-contrast values keep the 4.5:1 body-text rule.',
+    },
+    responsive: {
+      zh: '≥1200 两列卡片、标签列固定 76px；801~1199 单列、标签仍在左侧；≤800 标签移到值的上方一行（窄屏里「标签列 + 值」会把值压成一两个字符换行），长值不截断、卡片内无横向滚动。',
+      en: 'Two card columns with a fixed 76px label column ≥1200, a single column with side labels at 801–1199, and ≤800 the label sits above the value so it never squeezes the text into one-character lines, with no horizontal scrolling inside a card.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '用户档案 + 订单快照两张卡，覆盖状态徽标、空值占位、两行截断、可复制值与等宽金额。',
+          en: 'A profile card and an order snapshot covering status chips, empty placeholders, clamped long text, copyable values and tabular amounts.',
+        },
+        file: 'template/info-card/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['卡片', 'card', '信息', 'info', '详情', 'key-value', '摘要'],
+  },
+  {
+    id: 'collapsible-card',
+    group: 'template',
+    category: 'card',
+    name: { zh: '可折叠卡', en: 'Collapsible card' },
+    desc: {
+      zh: '标题行整条是按钮、点开才显示正文的分节卡片；折叠状态按卡 id 记忆在 `nomi:v1:docs-card-open`，并且能被外部「全部展开 / 收起」批量改。',
+      en: 'A section card whose whole header is a button; the open state is remembered per card id under nomi:v1:docs-card-open and can be batch-changed from outside.',
+    },
+    scenario: {
+      fit: {
+        zh: '详情页里字段较多的分节（基础信息 / 高级配置 / 变更记录），默认收起，用户按需展开；也适合一页里并列五六块、但每次只看其中一块的配置页。',
+        en: 'Field-heavy sections on a detail page (basics, advanced, change log) that stay collapsed until opened, and config pages with five or six parallel blocks where only one is read at a time.',
+      },
+      avoid: {
+        zh: '用户必须每次都看到的内容别默认收起：错误、审批结论、待办提醒折起来在视觉上等于"这里什么都没说"，指望用户主动点开是不可靠的；这类内容也不该受"上次关掉了"的记忆影响。',
+        en: 'Never default-collapse content the user must always see: errors, approval outcomes and reminders read as "nothing here" when folded, and relying on the user to open them is unreliable; such content must also not be silenced by a remembered state.',
+      },
+    },
+    deps: [
+      'app/utils/storage-key（`storageKey()` → `nomi:v1:docs-card-open`）',
+      '@vueuse/core 的 `useStorage`（项目既有依赖，非新增）',
+      'app/components/base/NomiIcon.vue（展开箭头）',
+    ],
+    dataContract: `export interface CollapsibleCardData {
+  /** 记忆键的取值：改标题不该让"已展开"失效 */
+  id: string;
+  title: string;
+  /** 收起时的摘要（如「8 个字段」）：只留一个标题的折叠条没有点开理由 */
+  summary?: string;
+  /** 首次访问的默认展开态；用户点过之后以记忆值为准 */
+  defaultOpen?: boolean;
+  /** 正文为空时的提示；不给就会出现一块点开空白的区域 */
+  emptyHint?: string;
+}
+
+/** 折叠状态：一个对象存全部卡，形如 { [id]: boolean } */
+export type CollapseState = Record<string, boolean>;`,
+    a11y: {
+      zh: '标题是原生 `<button aria-expanded aria-controls>`，Enter / Space 由按钮自带，不需要手写 keydown；收起时正文用 `v-show`（`display:none` 自动移出 Tab 序，`v-if` 则会销毁内容并丢掉内部状态）；正文是 `role="region"` 并由标题 `aria-labelledby` 命名；箭头方向随 `aria-expanded` 翻转，焦点环用 `--brand-500`；点击区最小 44px 高。',
+      en: 'The header is a native button with aria-expanded and aria-controls, so Enter and Space come for free; collapsed bodies use v-show so display:none removes them from the tab order without destroying state; the body is a region named by the header, the arrow flips with aria-expanded, focus rings use the brand colour, and the hit area is at least 44px tall.',
+    },
+    responsive: {
+      zh: '≥1200 标题、摘要在同一行且摘要靠右；801~1199 摘要允许折到标题下方一行；≤800 摘要独占一行、正文左内边距收到 16px，标题行高度不缩（缩了触控区就不够 44px）。',
+      en: 'Title and summary share one row with the summary pushed right ≥1200, the summary may wrap under the title at 801–1199, and ≤800 the summary takes its own row while the header keeps its 44px touch height.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '四张卡：默认展开 / 默认收起 / 有摘要 / 内容为空各一张；顶部可「全部展开 / 收起 / 清除记忆」，刷新后状态保持。',
+          en: 'Four cards covering default-open, default-closed, summary and empty; the toolbar expands, collapses or forgets everything, and the state survives a refresh.',
+        },
+        file: 'template/collapsible-card/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['卡片', 'card', '折叠', 'collapse', 'expand', '分节', '记忆'],
+  },
+  {
+    id: 'action-card',
+    group: 'template',
+    category: 'card',
+    name: { zh: '操作卡', en: 'Action card' },
+    desc: {
+      zh: '图标 + 标题 + 一句说明 + 一个动作的入口卡；禁用态写明原因并保留可聚焦，危险动作在卡内做二级确认。',
+      en: 'An entry card with icon, title, one sentence and a single action; disabled cards stay focusable and explain why, and destructive actions confirm inline.',
+    },
+    scenario: {
+      fit: {
+        zh: '工作台或模块首页的"下一步做什么"入口区：新建、导入、生成报表这类 3~4 个并列入口，每个都值得一句说明。',
+        en: 'The "what next" area of a workbench or module home: three or four parallel entries (create, import, generate) that each deserve one explanatory line.',
+      },
+      avoid: {
+        zh: '行内只有一个动作时别套整卡（那是按钮的活）；一屏超过 6 张会变成卡片墙，用户得逐个读完说明才知道该点哪个——那时应该按任务分组或直接列表。',
+        en: 'Do not wrap a single inline action in a card, and avoid more than six per screen: it becomes a wall the user must read card by card, which is when grouping or a plain list wins.',
+      },
+    },
+    deps: [
+      'app/components/base/NomiIcon.vue（卡片图标）',
+      'design tokens（`--brand-50` / `--danger-bg` / `--radius-lg`）',
+    ],
+    dataContract: `export interface ActionCardAction {
+  /** 动词开头的按钮文案 */
+  label: string;
+  /** primary 一屏只该有一个；danger 必须二次确认 */
+  variant: 'primary' | 'secondary' | 'danger';
+  /** 填了即禁用；内容必须写"为什么"，不能写"不可用" */
+  disabledReason?: string;
+}
+
+export interface ActionCardData {
+  id: string;
+  /** 真实存在的 ri:* 名字 */
+  icon: string;
+  title: string;
+  /** 一句话说明：这条操作为什么存在 */
+  desc: string;
+  action: ActionCardAction;
+  /** 二级确认里的后果说明；danger 必填 */
+  confirmText?: string;
+}`,
+    a11y: {
+      zh: '卡片不是点击区（整块可点会把按钮嵌进可交互区域，Tab 会停两次、读屏报两遍同一个动作），只有底部按钮可聚焦；禁用用 `aria-disabled="true"` + 点击守卫而不是 `disabled` 属性——`disabled` 会让按钮掉出 Tab 序，用户永远读不到那行原因，原因通过 `aria-describedby` 绑定；危险动作的二级确认是 `role="group"`，取消在左、确认在右，误触成本落在取消；禁用态靠换色而不是 `opacity`（透明度会把文字压到 4.5:1 以下）；图标 `aria-hidden`，语义由标题与按钮承担。',
+      en: 'The card is not a click target, because nesting a button inside a clickable card makes Tab stop twice and screen readers announce the same action twice; disabled uses aria-disabled plus a click guard rather than the disabled attribute, which would drop the button from the tab order and hide the reason linked via aria-describedby; the inline confirmation is a role=group with cancel on the left and confirm on the right; the off state changes colours instead of lowering opacity, which would push text below 4.5:1; icons are aria-hidden since the title and button carry the meaning.',
+    },
+    responsive: {
+      zh: '≥1200 四列等宽、描述固定两行高度让按钮落在同一基线；801~1199 两列；≤800 单列、按钮占满卡宽且高度 44px。',
+      en: 'Four equal columns ≥1200 with descriptions pinned to two lines so buttons share a baseline, two columns at 801–1199, and ≤800 a single column with full-width 44px buttons.',
+    },
+    i18nKeys: [],
+    demos: [
+      {
+        title: { zh: '基础用法', en: 'Basic' },
+        desc: {
+          zh: '四张卡覆盖主操作 / 次操作 / 禁用（带原因）/ 危险（卡内二次确认）四态。',
+          en: 'Four cards covering primary, secondary, disabled-with-reason and destructive with an inline confirmation.',
+        },
+        file: 'template/action-card/01-basic.vue',
+      },
+    ],
+    since: '0.1.0',
+    keywords: ['卡片', 'card', '操作', 'action', '入口', '工作台', '危险操作'],
   },
 
   // ── 横幅 ────────────────────────────────────────────────────────────────
