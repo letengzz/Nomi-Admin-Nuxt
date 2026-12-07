@@ -20,7 +20,11 @@ interface BrandParticle {
 }
 
 /** 固定种子保证 SSR 与客户端粒子位置一致，避免水合抖动。 */
-function createParticles(count: number, seed: number): BrandParticle[] {
+function createParticles(
+  count: number,
+  seed: number,
+  corner: 'bottom' | 'top',
+): BrandParticle[] {
   let state = seed;
   const random = (): number => {
     state = (state * 1664525 + 1013904223) >>> 0;
@@ -28,22 +32,24 @@ function createParticles(count: number, seed: number): BrandParticle[] {
   };
 
   return Array.from({ length: count }, (_, id) => {
-    const angle = random() * Math.PI * 2;
-    const radius = Math.pow(random(), 1.25) * 47;
+    // 粒子向角落收拢，和光晕由浓到淡的层次一致；大部分尺寸小于 1.5px，
+    // 只保留微弱的呼吸感，避免变成与参考图不符的「星空」。
+    const horizontal = Math.pow(random(), 1.55);
+    const vertical = Math.pow(random(), 1.55);
     return {
       id,
-      x: 50 + Math.cos(angle) * radius,
-      y: 50 + Math.sin(angle) * radius,
-      size: 1.2 + random() * 2.6,
-      opacity: Math.min(0.9, 0.82 - radius / 100 + random() * 0.16),
-      duration: 2.8 + random() * 3.6,
-      delay: -random() * 6,
+      x: corner === 'bottom' ? horizontal * 62 : 100 - horizontal * 52,
+      y: corner === 'bottom' ? 100 - vertical * 60 : vertical * 54,
+      size: 0.55 + Math.pow(random(), 2) * 1.25,
+      opacity: 0.1 + random() * 0.24,
+      duration: 4.8 + random() * 5.4,
+      delay: -random() * 10,
     };
   });
 }
 
-const bottomParticles = createParticles(120, 20261207);
-const topParticles = createParticles(96, 20261208);
+const bottomParticles = createParticles(80, 20261207, 'bottom');
+const topParticles = createParticles(56, 20261208, 'top');
 </script>
 
 <template>
@@ -109,93 +115,77 @@ const topParticles = createParticles(96, 20261208);
   width: 65vw;
   height: 100vh;
   overflow: hidden;
-  background: var(--bg, #fff);
+  background: #f4f7ff;
+  background: color-mix(in srgb, var(--el-color-primary, #5d87ff) 6%, var(--bg, #fff));
 }
 
-/* 左下蓝色光晕与右上淡紫光晕，保留参考图的大面积留白。 */
+/* 参考图的两团柔光直接铺满品牌区，用径向渐变自然淡出，保留中央大片留白。 */
 .brand::before,
 .brand::after {
   position: absolute;
   z-index: 0;
+  inset: 0;
   content: '';
   pointer-events: none;
-  border-radius: 50%;
 }
 
 .brand::before {
-  bottom: -220px;
-  left: -180px;
-  width: 640px;
-  height: 580px;
   background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--el-color-primary, #5d87ff) 48%, transparent) 0%,
-    color-mix(in srgb, var(--el-color-primary, #5d87ff) 24%, transparent) 34%,
-    transparent 70%
+    ellipse 52% 55% at 6% 92%,
+    rgb(42 177 214 / 82%) 0%,
+    rgb(77 192 222 / 62%) 24%,
+    rgb(142 214 233 / 34%) 46%,
+    rgb(214 241 248 / 12%) 62%,
+    transparent 78%
   );
-  filter: blur(32px);
-  opacity: 0.9;
 }
 
 .brand::after {
-  top: -190px;
-  right: -170px;
-  width: 460px;
-  height: 460px;
-  background: radial-gradient(circle, rgb(167 139 250 / 20%) 0%, transparent 68%);
-  filter: blur(30px);
+  background: radial-gradient(
+    ellipse 48% 55% at 96% 4%,
+    rgb(157 131 242 / 50%) 0%,
+    rgb(180 158 250 / 34%) 28%,
+    rgb(214 205 252 / 16%) 52%,
+    transparent 76%
+  );
 }
 
-/* 细密噪点 + 背景模糊形成毛玻璃质感；径向遮罩让颗粒随光晕一起淡出。 */
+/* SVG 细噪点模拟参考图的颗粒纸感；遮罩与光晕同位置，中央内容区保持干净。 */
 .brand-grain {
   position: absolute;
   z-index: 0;
+  inset: 0;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
-  border-radius: 50%;
-  opacity: 0.42;
+  opacity: 0.55;
   pointer-events: none;
   mix-blend-mode: soft-light;
-  mask-image: radial-gradient(ellipse at center, #000 0%, rgb(0 0 0 / 85%) 38%, transparent 72%);
-  backdrop-filter: blur(10px);
-  filter: contrast(140%);
+  filter: contrast(170%);
 }
 
 .brand-grain--bottom {
-  bottom: -220px;
-  left: -180px;
-  width: 640px;
-  height: 580px;
+  mask-image: radial-gradient(ellipse 58% 62% at 6% 92%, #000 0%, rgb(0 0 0 / 90%) 38%, transparent 76%);
 }
 
 .brand-grain--top {
-  top: -190px;
-  right: -170px;
-  width: 460px;
-  height: 460px;
+  mask-image: radial-gradient(ellipse 54% 62% at 96% 4%, #000 0%, rgb(0 0 0 / 85%) 40%, transparent 76%);
 }
 
 .brand-particles {
   position: absolute;
   z-index: 0;
+  inset: 0;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse at center, #000 0%, rgb(0 0 0 / 90%) 42%, transparent 74%);
 }
 
 .brand-particles--bottom {
-  bottom: -220px;
-  left: -180px;
-  width: 640px;
-  height: 580px;
-  color: var(--el-color-primary, #5d87ff);
+  color: #259fbd;
+  mask-image: radial-gradient(ellipse 58% 62% at 6% 92%, #000 0%, rgb(0 0 0 / 90%) 42%, transparent 76%);
 }
 
 .brand-particles--top {
-  top: -190px;
-  right: -170px;
-  width: 460px;
-  height: 460px;
-  color: #a78bfa;
+  color: #8b72e6;
+  mask-image: radial-gradient(ellipse 54% 62% at 96% 4%, #000 0%, rgb(0 0 0 / 85%) 42%, transparent 76%);
 }
 
 .brand-particles span {
@@ -203,9 +193,9 @@ const topParticles = createParticles(96, 20261208);
   display: block;
   background: currentcolor;
   border-radius: 50%;
-  box-shadow: 0 0 6px currentcolor;
+  box-shadow: 0 0 2px currentcolor;
   opacity: var(--particle-opacity);
-  animation: particle-breathe 3s ease-in-out infinite alternate;
+  animation: particle-breathe 6s ease-in-out infinite alternate;
 }
 
 .brand-logo {

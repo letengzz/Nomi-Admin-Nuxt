@@ -21,6 +21,7 @@
   position: relative;
   flex: 1;
   min-width: 0;
+  background: var(--bg, #fff);
 }
 
 // absolute + inset:0 + 定宽高 + margin:auto = 完美的水平垂直居中，
