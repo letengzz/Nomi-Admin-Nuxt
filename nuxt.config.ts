@@ -16,6 +16,7 @@
 
 import { readFileSync } from 'node:fs';
 import { THEME_BOOTSTRAP_SCRIPT } from './shared/utils/theme-bootstrap';
+import { docPaths } from './app/docs/registry';
 
 // >>> TEMPLATE:IMPORTS
 // <<< TEMPLATE:IMPORTS
@@ -59,9 +60,15 @@ const DEMO_PRERENDER_ROUTES = [
   '/admin/monitor/logs',
   '/admin/profile',
   '/admin/notice/create',
-  // 组件中心走单路由 + `?c=`（docs/项目迭代主提示词_v3.md §3 A.1）：
-  // 换组件只改 query，所以这里只需登记这一条，条目增长不会再动清单。
+  // 组件中心 / 模板中心：两个总览页 + 38 个条目页。
+  //
+  // 2026-12-05 起条目是独立页面（`/admin/components/icon`），不再是
+  // `/admin/components?c=icon` —— 菜单只认真实路径。清单因此不能手写：
+  // 38 条里漏一条，静态站上就是 404，而 `docPaths()` 从 registry 生成，
+  // registry 加一条这里自动多一条。
   '/admin/components',
+  '/admin/templates',
+  ...docPaths(),
 ];
 
 /**

@@ -1,6 +1,6 @@
 /**
  * 由 scripts/sync-language-seed.mjs 生成，请勿手改。
- * 来源：i18n/locales/zh.json + en.json（共 954 个词条）。
+ * 来源：i18n/locales/zh.json + en.json（共 957 个词条）。
  * 运行 `pnpm lang:sync` 重新生成。
  */
 export interface LanguageEntrySeed {
@@ -440,8 +440,10 @@ export const LANGUAGE_ENTRY_SEEDS: readonly LanguageEntrySeed[] = [
   { key: 'layout.header.toggleMenu', module: 'layout', zh: '展开 / 收起侧栏', en: 'Toggle sidebar' },
   { key: 'layout.menu.analytics', module: 'layout', zh: '数据分析', en: 'Analytics' },
   { key: 'layout.menu.business', module: 'layout', zh: '业务管理', en: 'Business' },
+  { key: 'layout.menu.components', module: 'layout', zh: '组件中心', en: 'Components' },
   { key: 'layout.menu.dashboard', module: 'layout', zh: '仪表盘', en: 'Dashboard' },
   { key: 'layout.menu.departments', module: 'layout', zh: '部门管理', en: 'Departments' },
+  { key: 'layout.menu.docsOverview', module: 'layout', zh: '全部组件', en: 'All components' },
   { key: 'layout.menu.languages', module: 'layout', zh: '语言管理', en: 'Languages' },
   { key: 'layout.menu.logs', module: 'layout', zh: '操作日志', en: 'Audit Log' },
   { key: 'layout.menu.monitor', module: 'layout', zh: '系统监控', en: 'System Monitor' },
@@ -455,6 +457,8 @@ export const LANGUAGE_ENTRY_SEEDS: readonly LanguageEntrySeed[] = [
   { key: 'layout.menu.system', module: 'layout', zh: '系统管理', en: 'System' },
   { key: 'layout.menu.systemLogs', module: 'layout', zh: '系统日志', en: 'System Logs' },
   { key: 'layout.menu.systemSettings', module: 'layout', zh: '系统配置', en: 'System Config' },
+  { key: 'layout.menu.templates', module: 'layout', zh: '模板中心', en: 'Templates' },
+  { key: 'layout.menu.tplOverview', module: 'layout', zh: '全部模板', en: 'All templates' },
   { key: 'layout.menu.users', module: 'layout', zh: '用户管理', en: 'Users' },
   { key: 'layout.notice.noMore', module: 'layout', zh: '没有更多通知了', en: 'No more notifications' },
   { key: 'layout.notice.orderText', module: 'layout', zh: '有 3 笔新订单等待确认，请及时处理。', en: '3 new orders are waiting for confirmation.' },

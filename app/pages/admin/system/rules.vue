@@ -43,6 +43,12 @@ definePageMeta({ layout: 'admin', pageFill: true });
 defineOptions({ name: 'NomiAdminRules' });
 
 const { t } = useI18n();
+/**
+ * 标题列走 `useMenuTitle` 而不是 `t()`：组件/模板那 38 个节点的标题是
+ * registry 引用（`docs:doc/icon`），`t()` 不认识它们，会原样打印出引用串。
+ * 表单里的输入框仍显示存库原文 —— 那里编辑的就是"存什么"。
+ */
+const menuTitle = useMenuTitle();
 const { auth } = usePermission();
 const { wrapRef: tableWrap, tableHeight } = useFillTable();
 const { isMobile, isNarrow } = useMobileLayout();
@@ -101,7 +107,7 @@ const parentOptions = computed<ParentOption[]>(() => {
   const walk = (nodes: readonly AdminRule[], depth: number): void => {
     for (const node of nodes) {
       if (node.type !== 'button') {
-        result.push({ id: node.id, label: `${'— '.repeat(depth)}${node.title}` });
+        result.push({ id: node.id, label: `${'— '.repeat(depth)}${menuTitle(node.title)}` });
       }
       if (node.children?.length) walk(node.children, depth + 1);
     }
@@ -235,7 +241,7 @@ onMounted(load);
         >
           <ElTableColumn :label="t('auth.rule.titleField')" :min-width="isMobile ? 160 : 200">
             <template #default="{ row }">
-              <span class="rule-title">{{ row.title.startsWith('auth.') || row.title.startsWith('layout.') ? t(row.title) : row.title }}</span>
+              <span class="rule-title">{{ menuTitle(row.title) }}</span>
             </template>
           </ElTableColumn>
           <ElTableColumn

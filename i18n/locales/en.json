@@ -154,7 +154,11 @@
       "notices": "Notices",
       "monitor": "System Monitor",
       "onlineUsers": "Online Users",
-      "systemLogs": "System Logs"
+      "systemLogs": "System Logs",
+      "components": "Components",
+      "templates": "Templates",
+      "docsOverview": "All components",
+      "tplOverview": "All templates"
     },
     "header": {
       "menu": "Main navigation",

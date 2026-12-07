@@ -19,6 +19,7 @@ import { verifyPassword } from '../utils/auth/password';
 import { richHtmlLooksDangerous, sanitizeRichHtml } from '../utils/rich-html';
 import { LANGUAGE_ENTRY_SEEDS } from './language-seed';
 import { SEED_ADMINS, SEED_USERS, defaultConfigRows } from './seed';
+import { SEED_RULES, type RuleSeed } from '../../shared/constants/seed-data';
 
 interface NameRow extends RowDataPacket {
   name: string;
@@ -1036,6 +1037,145 @@ async function addSoftDeleteColumns(pool: Pool): Promise<void> {
   }
 }
 
+/**
+ * 14) 组件中心 / 模板中心入口。
+ *
+ * 全新库由 `SEED_RULES` 写入（id 69 / 70），这里补**已有安装**：按 name 查得到就跳过，
+ * 所以两边不会打架。这一步只保证"入口存在"；三级结构与子节点由 15) 负责
+ * （2026-12-05 起两个中心改成了「中心 → 分组 → 条目」，单节点形态已作废）。
+ *
+ * 授权锚点用 dashboard：这两个页面是"代码的投影"，不读业务数据、不写任何东西，
+ * 任何能看到后台首页的角色都该看得到；用「能看用户列表」当锚点会把读者限定成管理员，
+ * 而维护者/前端同事往往没有那个权限。
+ */
+async function addDocsCentersMenu(pool: Pool): Promise<void> {
+  const ts = Math.floor(Date.now() / 1000);
+  const entries = [
+    {
+      name: 'docs/components',
+      title: 'layout.menu.components',
+      path: '/admin/components',
+      icon: 'ri:apps-2-line',
+      weigh: 20,
+    },
+    {
+      name: 'docs/templates',
+      title: 'layout.menu.templates',
+      path: '/admin/templates',
+      icon: 'ri:layout-masonry-line',
+      weigh: 19,
+    },
+  ] as const;
+
+  const ids: number[] = [];
+  for (const entry of entries) {
+    let id = await ruleIdByName(pool, entry.name);
+    if (!id) {
+      const [inserted] = await pool.query<ResultSetHeader>(
+        "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (0, 'menu', ?, ?, ?, ?, ?, 1, ?, ?)",
+        [entry.title, entry.name, entry.path, entry.icon, entry.weigh, ts, ts],
+      );
+      id = inserted.insertId;
+    }
+    if (id) ids.push(id);
+  }
+
+  await grantRulesToRolesWith(pool, 'dashboard', ids);
+  // 菜单标题是词条键（layout.menu.components / templates），词条不落库语言管理里就改不了。
+  await syncLanguageSeedEntries(pool);
+}
+
+/**
+ * 15) 组件中心 / 模板中心拆成三级菜单（2026-12-05）。
+ *
+ * 背景：14) 把它们登记成 `menu` 型单节点，页面靠 `?c=` / `?t=` 换条目。后来
+ * 需求改成「每个组件、每个模板都是一个独立模块」—— 菜单、面包屑、工作标签都按
+ * path 认页面，query 变体在这三处都表达不出来，所以必须补真实节点。
+ *
+ * 做法：**从 SEED_RULES 的 docs 段推导**，不在这里再抄一份 55 行：
+ *   · 父在子前：按深度排序后逐个处理，父节点的库内 id 由「名字 → id」映射提供
+ *     （老库里 69/70 是既有 id，新子节点是自增 id，不能假设两者相等）；
+ *   · 已有节点（按 name 命中）走 UPDATE：把 69/70 从 menu 改成 menu_dir、
+ *     path 换成 `#` 占位，子节点则按种子把 pid/path/title/weigh 校正到目标状态；
+ *   · 缺失节点走 INSERT。
+ *
+ * 授权锚点用「组件中心」（docs/components）本身：只有原本就能看到它的角色才补
+ * 新子节点，不借这次迁移给任何人提权。
+ *
+ * 幂等：每一步都是「按 name 查到就更新到目标状态」，重复跑不会产生第二份节点。
+ *
+ * 为什么 2026-12-06 新增条目时**复用同一个函数**而不是写第二支迁移：这个函数
+ * 的语义本来就是「把库里的 docs 段校正到 SEED_RULES 的目标状态」，不区分"首拆"
+ * 还是"补条目"。再写一支"只插入新模板"的迁移，等于给同一件事留两份实现，
+ * 而两份实现迟早对不上（一支会更新标题与权重，另一支只插入）。
+ */
+async function syncDocsMenuTree(pool: Pool): Promise<void> {
+  const ts = Math.floor(Date.now() / 1000);
+  const docsRules = SEED_RULES.filter((rule) => rule.name.startsWith('docs/'));
+  if (docsRules.length === 0) return;
+
+  const byId = new Map(docsRules.map((rule) => [rule.id, rule]));
+
+  /** 到根的距离：用来保证父节点先于子节点被处理。 */
+  function depthOf(rule: RuleSeed): number {
+    let depth = 0;
+    let current: RuleSeed | undefined = rule;
+    const seen = new Set<number>();
+    while (current?.pid && !seen.has(current.id)) {
+      seen.add(current.id);
+      const parent = byId.get(current.pid);
+      if (!parent) break;
+      depth += 1;
+      current = parent;
+    }
+    return depth;
+  }
+
+  const ordered = [...docsRules].sort((a, b) => depthOf(a) - depthOf(b));
+  const idByName = new Map<string, number>();
+  const touched: number[] = [];
+
+  for (const rule of ordered) {
+    const parentSeed = rule.pid ? byId.get(rule.pid) : undefined;
+    const parentId = parentSeed
+      ? (idByName.get(parentSeed.name) ?? (await ruleIdByName(pool, parentSeed.name)))
+      : 0;
+
+    let id = await ruleIdByName(pool, rule.name);
+    if (id) {
+      await pool.query(
+        'UPDATE `permission_rule` SET `pid` = ?, `type` = ?, `title` = ?, `path` = ?, `icon` = ?, `weigh` = ?, `update_time` = ? WHERE `id` = ?',
+        [parentId, rule.type, rule.title, rule.path, rule.icon ?? '', rule.weigh ?? 0, ts, id],
+      );
+    } else {
+      const [inserted] = await pool.query<ResultSetHeader>(
+        "INSERT INTO `permission_rule` (`pid`,`type`,`title`,`name`,`path`,`icon`,`weigh`,`status`,`create_time`,`update_time`) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)",
+        [
+          parentId,
+          rule.type,
+          rule.title,
+          rule.name,
+          rule.path,
+          rule.icon ?? '',
+          rule.weigh ?? 0,
+          ts,
+          ts,
+        ],
+      );
+      id = inserted.insertId;
+    }
+
+    if (!id) continue;
+    idByName.set(rule.name, id);
+    touched.push(id);
+  }
+
+  await grantRulesToRolesWith(pool, 'docs/components', touched);
+  // 两个总览页的标题仍是词条键（layout.menu.docsOverview / tplOverview）：
+  // 新词条不落库，语言管理里就改不了。
+  await syncLanguageSeedEntries(pool);
+}
+
 const MIGRATIONS: readonly Migration[] = [
   { name: '2026-11-15-drop-user-type', run: dropUserType },
   { name: '2026-11-15-add-user-department', run: addUserDepartment },
@@ -1112,6 +1252,16 @@ const MIGRATIONS: readonly Migration[] = [
   { name: '2026-11-26-add-soft-delete', run: addSoftDeleteColumns },
   // 图标系统：内联 SVG 短名（dashboard 等）迁到 Iconify 的 ri:*，老库菜单不再丢图标。
   { name: '2026-12-04-icon-system-remix', run: migrateLegacyIcons },
+  // 组件中心 / 模板中心入口落库（老库补菜单 + 词条），与 SEED_RULES 的 id 69/70 等价。
+  { name: '2026-12-05-add-docs-centers-menu', run: addDocsCentersMenu },
+  // 两个中心从「单节点 + query」拆成「中心 → 分组 → 条目」三级，每个条目一页。
+  { name: '2026-12-05-split-docs-centers-menu', run: syncDocsMenuTree },
+  // 图标类模板补齐 3 件（icon-button-group / icon-badge / icon-palette）后，老库要跟上：
+  // 迁移记录表里上一条已标记执行过，不会重跑，所以必须单独登记一次。
+  { name: '2026-12-06-sync-docs-menu-tree', run: syncDocsMenuTree },
+  // 卡片类模板补齐 3 件（info-card / collapsible-card / action-card），同理再登记一次；
+  // 仍是同一个 `syncDocsMenuTree`（语义是"把库内 docs 段校正到种子"，不按批次分实现）。
+  { name: '2026-12-06-sync-docs-menu-tree-c2', run: syncDocsMenuTree },
 ];
 
 /**
