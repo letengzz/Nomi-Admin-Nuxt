@@ -8,12 +8,79 @@ import { useSiteStore } from '../../stores/site';
 
 const { t } = useI18n();
 const site = useSiteStore();
+
+interface BrandParticle {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  duration: number;
+  delay: number;
+}
+
+/** 固定种子保证 SSR 与客户端粒子位置一致，避免水合抖动。 */
+function createParticles(count: number, seed: number): BrandParticle[] {
+  let state = seed;
+  const random = (): number => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+
+  return Array.from({ length: count }, (_, id) => {
+    const angle = random() * Math.PI * 2;
+    const radius = Math.pow(random(), 1.25) * 47;
+    return {
+      id,
+      x: 50 + Math.cos(angle) * radius,
+      y: 50 + Math.sin(angle) * radius,
+      size: 1.2 + random() * 2.6,
+      opacity: Math.min(0.9, 0.82 - radius / 100 + random() * 0.16),
+      duration: 2.8 + random() * 3.6,
+      delay: -random() * 6,
+    };
+  });
+}
+
+const bottomParticles = createParticles(120, 20261207);
+const topParticles = createParticles(96, 20261208);
 </script>
 
 <template>
   <aside class="brand">
     <div class="brand-grain brand-grain--bottom" aria-hidden="true" />
     <div class="brand-grain brand-grain--top" aria-hidden="true" />
+
+    <div class="brand-particles brand-particles--bottom" aria-hidden="true">
+      <span
+        v-for="particle in bottomParticles"
+        :key="particle.id"
+        :style="{
+          left: `${particle.x}%`,
+          top: `${particle.y}%`,
+          width: `${particle.size}px`,
+          height: `${particle.size}px`,
+          '--particle-opacity': String(particle.opacity),
+          animationDuration: `${particle.duration}s`,
+          animationDelay: `${particle.delay}s`,
+        }"
+      />
+    </div>
+    <div class="brand-particles brand-particles--top" aria-hidden="true">
+      <span
+        v-for="particle in topParticles"
+        :key="particle.id"
+        :style="{
+          left: `${particle.x}%`,
+          top: `${particle.y}%`,
+          width: `${particle.size}px`,
+          height: `${particle.size}px`,
+          '--particle-opacity': String(particle.opacity),
+          animationDuration: `${particle.duration}s`,
+          animationDelay: `${particle.delay}s`,
+        }"
+      />
+    </div>
 
     <div class="brand-logo">
       <NomiLogo :size="44" />
@@ -108,6 +175,39 @@ const site = useSiteStore();
   height: 460px;
 }
 
+.brand-particles {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, #000 0%, rgb(0 0 0 / 90%) 42%, transparent 74%);
+}
+
+.brand-particles--bottom {
+  bottom: -220px;
+  left: -180px;
+  width: 640px;
+  height: 580px;
+  color: var(--el-color-primary, #5d87ff);
+}
+
+.brand-particles--top {
+  top: -190px;
+  right: -170px;
+  width: 460px;
+  height: 460px;
+  color: #a78bfa;
+}
+
+.brand-particles span {
+  position: absolute;
+  display: block;
+  background: currentcolor;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentcolor;
+  opacity: var(--particle-opacity);
+  animation: particle-breathe 3s ease-in-out infinite alternate;
+}
+
 .brand-logo {
   position: absolute;
   z-index: 1;
@@ -193,6 +293,10 @@ html.dark .brand-grain {
   opacity: 0.2;
 }
 
+html.dark .brand-particles {
+  opacity: 0.65;
+}
+
 @keyframes brand-reveal {
   from {
     opacity: 0;
@@ -202,6 +306,18 @@ html.dark .brand-grain {
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@keyframes particle-breathe {
+  from {
+    opacity: calc(var(--particle-opacity) * 0.55);
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: var(--particle-opacity);
+    transform: scale(1.2);
   }
 }
 
@@ -233,7 +349,8 @@ html.dark .brand-grain {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-copy {
+  .brand-copy,
+  .brand-particles span {
     animation: none;
   }
 }
