@@ -28,8 +28,9 @@
     "title": "Welcome back",
     "subTitle": "Sign in with your username, mobile or email and password",
     "leftView": {
-      "title": "A backend system of beauty and efficiency",
-      "subTitle": "A sleek and practical interface for a great user experience"
+      "eyebrow": "DESIGNED BY THE NOMI DESIGN TEAM",
+      "title": "Welcome to {name}",
+      "subTitle": "A high-quality admin platform for business applications, making management more efficient and business more successful."
     },
     "accountLabel": "Demo account",
     "placeholder": {

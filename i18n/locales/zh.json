@@ -28,8 +28,9 @@
     "title": "欢迎回来",
     "subTitle": "输入账号、手机号或邮箱与密码登录",
     "leftView": {
-      "title": "一款兼具设计美学与高效开发的后台系统",
-      "subTitle": "美观实用的界面，经过视觉优化，确保卓越的用户体验"
+      "eyebrow": "DESIGNED BY THE NOMI DESIGN TEAM",
+      "title": "欢迎使用 {name}",
+      "subTitle": "面向商业应用的高质量后台管理平台，让管理更高效，让业务更卓越。"
     },
     "accountLabel": "演示账号",
     "placeholder": {

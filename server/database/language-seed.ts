@@ -1,6 +1,6 @@
 /**
  * 由 scripts/sync-language-seed.mjs 生成，请勿手改。
- * 来源：i18n/locales/zh.json + en.json（共 953 个词条）。
+ * 来源：i18n/locales/zh.json + en.json（共 954 个词条）。
  * 运行 `pnpm lang:sync` 重新生成。
  */
 export interface LanguageEntrySeed {
@@ -791,8 +791,9 @@ export const LANGUAGE_ENTRY_SEEDS: readonly LanguageEntrySeed[] = [
   { key: 'login.btnText', module: 'login', zh: '登录', en: 'Login' },
   { key: 'login.demoHint', module: 'login', zh: '演示环境：已预填演示账号，密码统一为 123456', en: 'Demo: a demo account is pre-filled, password is always 123456' },
   { key: 'login.forgetPwd', module: 'login', zh: '忘记密码', en: 'Forgot password' },
-  { key: 'login.leftView.subTitle', module: 'login', zh: '美观实用的界面，经过视觉优化，确保卓越的用户体验', en: 'A sleek and practical interface for a great user experience' },
-  { key: 'login.leftView.title', module: 'login', zh: '一款兼具设计美学与高效开发的后台系统', en: 'A backend system of beauty and efficiency' },
+  { key: 'login.leftView.eyebrow', module: 'login', zh: 'DESIGNED BY THE NOMI DESIGN TEAM', en: 'DESIGNED BY THE NOMI DESIGN TEAM' },
+  { key: 'login.leftView.subTitle', module: 'login', zh: '面向商业应用的高质量后台管理平台，让管理更高效，让业务更卓越。', en: 'A high-quality admin platform for business applications, making management more efficient and business more successful.' },
+  { key: 'login.leftView.title', module: 'login', zh: '欢迎使用 {name}', en: 'Welcome to {name}' },
   { key: 'login.noAccount', module: 'login', zh: '还没有账号？', en: 'No account yet?' },
   { key: 'login.notAvailable', module: 'login', zh: '演示环境暂未开放该页面', en: 'This page is not available in the demo' },
   { key: 'login.pageTitle', module: 'login', zh: '登录', en: 'Sign in' },
