@@ -73,12 +73,6 @@ onMounted(async () => {
   }
 });
 
-/** 姓名首字母当头像兜底；中文名取第一个字（比首字母更像「这个人」）。 */
-const avatarText = computed(() => {
-  const name = profile.value?.nickname || profile.value?.username || '';
-  return name.slice(0, 1).toUpperCase() || '?';
-});
-
 /** 性别用符号表示（♂ / ♀），保密时干脆不显示 —— 空缺本身就是「没说」。 */
 const genderSymbol = computed(() => {
   if (profile.value?.gender === 'male') return '♂';
@@ -350,8 +344,7 @@ function bindThirdParty(): void {
         <div class="profile-banner" aria-hidden="true" />
         <div class="profile-body">
           <div class="profile-avatar">
-            <img v-if="profile.avatar" :src="profile.avatar" :alt="displayName" />
-            <span v-else>{{ avatarText }}</span>
+            <img :src="profile.avatar || '/avatar.webp'" :alt="displayName" />
           </div>
 
           <div class="profile-name">

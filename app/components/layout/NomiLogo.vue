@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * 品牌标识：全站（后台侧栏、顶栏、三张授权页）共用同一枚标记。
+ * 品牌标识：全站（后台侧栏、顶栏、三张授权页）共用同一枚品牌主标。
  *
- * 图形和名称都来自系统配置：上传过 LOGO 就显示图片，否则退回内置 N 形；
- * 名称读 site.name，语言管理里的 app.title 已废弃。
+ * 上传过 LOGO 仍优先显示系统配置图片；内置标识使用 webp 资源：
+ * 浅色背景用透明底 logo.webp，深色背景用带圆角底座的 logo-dark.webp。
+ * auto 完全靠 CSS 跟随 html.dark，深色侧栏可以显式指定 variant="dark"。
  */
 const site = useSiteStore();
 
@@ -11,31 +12,42 @@ withDefaults(
   defineProps<{
     size?: number;
     showText?: boolean;
+    variant?: 'auto' | 'brand' | 'dark';
   }>(),
-  { size: 34, showText: false },
+  { size: 34, showText: false, variant: 'auto' },
 );
 </script>
 
 <template>
-  <div class="nomi-logo" :class="{ 'nomi-logo--text': showText }">
+  <div
+    class="nomi-logo"
+    :class="[`nomi-logo--${variant}`, { 'nomi-logo--text': showText }]"
+  >
     <img
       v-if="site.logo"
-      class="nomi-logo__image"
+      class="nomi-logo__image nomi-logo__image--uploaded"
       :src="site.logo"
       :style="{ width: `${size}px`, height: `${size}px` }"
       alt=""
     />
-    <svg v-else :width="size" :height="size" viewBox="0 0 46 46" aria-hidden="true">
-      <rect x="2" y="2" width="42" height="42" rx="13" fill="var(--el-color-primary, #5d87ff)" />
-      <path
-        d="M14 32V14l18 18V14"
-        fill="none"
-        stroke="#fff"
-        stroke-width="4"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+    <template v-else>
+      <img
+        class="nomi-logo__image nomi-logo__image--brand"
+        src="/logo.webp"
+        :width="size"
+        :height="size"
+        :style="{ width: `${size}px`, height: `${size}px` }"
+        alt=""
       />
-    </svg>
+      <img
+        class="nomi-logo__image nomi-logo__image--dark"
+        src="/logo-dark.webp"
+        :width="size"
+        :height="size"
+        :style="{ width: `${size}px`, height: `${size}px` }"
+        alt=""
+      />
+    </template>
     <span v-if="showText" class="nomi-logo__text">{{ site.name }}</span>
   </div>
 </template>
@@ -49,10 +61,28 @@ withDefaults(
 }
 
 .nomi-logo__image {
-  display: block;
+  display: none;
   flex-shrink: 0;
-  border-radius: 8px;
   object-fit: contain;
+}
+
+.nomi-logo__image--uploaded {
+  display: block;
+  border-radius: 8px;
+}
+
+.nomi-logo--brand .nomi-logo__image--brand,
+.nomi-logo--dark .nomi-logo__image--dark,
+.nomi-logo--auto .nomi-logo__image--brand {
+  display: block;
+}
+
+html.dark .nomi-logo--auto .nomi-logo__image--brand {
+  display: none;
+}
+
+html.dark .nomi-logo--auto .nomi-logo__image--dark {
+  display: block;
 }
 
 .nomi-logo__text {

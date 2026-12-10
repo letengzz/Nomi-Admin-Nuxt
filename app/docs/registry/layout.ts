@@ -274,8 +274,8 @@ export const LAYOUT_DOCS: readonly ComponentDoc[] = [
     stability: 'internal',
     name: { zh: '品牌标识', en: 'Logo' },
     desc: {
-      zh: '全站共用同一枚品牌标记：上传过 LOGO 显示图片，否则退回内置 N 形；名称读 site.name，尺寸由 size 控制，showText 决定是否带文字。',
-      en: 'One brand mark for the whole site: shows the uploaded logo when present, otherwise the built-in N glyph; the name comes from site.name, size scales it, showText toggles the wordmark.',
+      zh: '全站共用同一枚渐变品牌主标：上传过 LOGO 显示图片，否则使用内置 webp（浅色底透明版 / 深色底圆角底座版）；variant 可切换自动、主标与深色版，名称读 site.name。',
+      en: 'One gradient brand mark for the whole site: shows the uploaded logo when present, otherwise the built-in webp (transparent for light backgrounds, rounded dark tile for dark ones); variant selects auto, brand or dark, and the name comes from site.name.',
     },
     source: 'app/components/layout/NomiLogo.vue',
     props: [
@@ -291,6 +291,16 @@ export const LAYOUT_DOCS: readonly ComponentDoc[] = [
         desc: { zh: '是否在标记右侧显示系统名', en: 'Whether to render the system name next to the mark' },
         type: 'boolean',
         default: 'false',
+        since: '0.1.0',
+      },
+      {
+        name: 'variant',
+        desc: {
+          zh: 'auto 跟随全站主题，brand 固定品牌主标，dark 固定深色背景版',
+          en: 'auto follows the site theme, brand forces the primary mark, dark forces the dark-background mark',
+        },
+        type: "'auto' | 'brand' | 'dark'",
+        default: "'auto'",
         since: '0.1.0',
       },
     ],

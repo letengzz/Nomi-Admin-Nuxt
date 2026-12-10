@@ -47,6 +47,7 @@ const { width } = useWindowSize();
 const { isMobile: isMobileScreen, isOpen: isDrawerOpen } = useMobileDrawer();
 
 const theme = computed(() => layout.getMenuTheme);
+const logoVariant = computed(() => (theme.value.theme === 'dark' ? 'dark' : 'brand'));
 const isDualMenuCollapsed = computed(() => isDualMenu.value && !layout.state.menuOpen);
 const showText = computed(() => layout.state.dualMenuShowText);
 
@@ -103,7 +104,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
       :style="{ width: showText ? '80px' : '64px', background: theme.background }"
     >
       <button type="button" class="nomi-dual-logo" :aria-label="site.name" @click="go(homePath)">
-        <NomiLogo :size="32" />
+        <NomiLogo :variant="logoVariant" :size="32" />
       </button>
 
       <ElScrollbar class="nomi-dual-scroll">
@@ -145,7 +146,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
       }"
     >
       <div class="nomi-sidebar-header" :style="{ color: theme.systemNameColor }" @click="go(homePath)">
-        <NomiLogo v-if="!isDualMenu" :size="32" />
+        <NomiLogo v-if="!isDualMenu" :variant="logoVariant" :size="32" />
         <span
           class="nomi-sidebar-title"
           :style="{ opacity: layout.state.menuOpen || isMobileScreen ? 1 : 0 }"
@@ -193,7 +194,7 @@ async function jumpToFirst(menu: (typeof firstLevelMenus)[number]): Promise<void
 
     <!-- 侧栏没有二级菜单时给个可点击的品牌入口（top-left 常见） -->
     <div v-if="sidebarMenuList.length === 0 && !isLeftMenu" class="nomi-sidebar-placeholder">
-      <NomiLogo :size="30" />
+      <NomiLogo :variant="logoVariant" :size="30" />
       <p>{{ t('layout.sidebar.pickTop') }}</p>
     </div>
 

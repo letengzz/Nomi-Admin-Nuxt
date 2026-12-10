@@ -17,6 +17,9 @@ const displayName = computed(
   () => user.info.userName || (user.isLogin ? t('layout.user.admin') : t('layout.user.guest')),
 );
 
+// 用户没上传过头像时用品牌图形兜底，别再显示一个孤零零的字母 N。
+const avatarSrc = computed(() => user.info.avatar || '/avatar.webp');
+
 async function handleCommand(command: string): Promise<void> {
   if (command === 'profile') await navigateTo('/admin/profile');
   if (command === 'settings') await navigateTo('/admin/system/settings');
@@ -35,7 +38,7 @@ async function handleCommand(command: string): Promise<void> {
 <template>
   <ElDropdown trigger="click" placement="bottom-end" @command="handleCommand">
     <button type="button" class="nomi-user-trigger">
-      <span class="nomi-avatar">N</span>
+      <img class="nomi-avatar" :src="avatarSrc" :alt="displayName" />
       <span class="nomi-user-name">{{ displayName }}</span>
       <NomiIcon icon="ri:arrow-down-s-line" :size="14" />
     </button>
@@ -77,16 +80,12 @@ async function handleCommand(command: string): Promise<void> {
 }
 
 .nomi-avatar {
-  display: inline-flex;
+  display: block;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  background: linear-gradient(135deg, var(--el-color-primary), color-mix(in srgb, var(--el-color-primary) 60%, #7c3aed));
   border-radius: 50%;
-  font-size: 14px;
-  font-weight: 700;
+  object-fit: cover;
 }
 
 .nomi-user-name {
