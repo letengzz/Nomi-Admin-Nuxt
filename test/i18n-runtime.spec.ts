@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  diffMessages,
   isI18nEntryKey,
   mergeMessages,
   resolveNavigationLocale,
@@ -48,6 +49,29 @@ describe('mergeMessages', () => {
   it('类型不一致时用新值整体替换', () => {
     const merged = mergeMessages({ a: { b: 'x' } }, { a: 'y' });
     expect(merged.a).toBe('y');
+  });
+});
+
+describe('diffMessages', () => {
+  it('只留与内置文案不同的叶子', () => {
+    const base = { login: { leftView: { title: '欢迎使用 {name}', subTitle: '内置副标题' } } };
+    const db = { login: { leftView: { title: '一款后台系统', subTitle: '内置副标题' } } };
+    expect(diffMessages(db, base)).toEqual({ login: { leftView: { title: '一款后台系统' } } });
+  });
+
+  it('整棵子树都没改时整条分支都不出现', () => {
+    const base = { a: { b: 'x', c: { d: 'y' } } };
+    expect(diffMessages({ a: { b: 'x', c: { d: 'y' } } }, base)).toEqual({});
+  });
+
+  it('内置文案里没有的键（后台新增词条）原样保留', () => {
+    expect(diffMessages({ custom: { tip: '新加的' } }, {})).toEqual({ custom: { tip: '新加的' } });
+  });
+
+  it('「内置文案 + 差量」等于「内置文案 + 全量译文」', () => {
+    const base = { a: { b: '内置', c: '内置' }, d: 'x' };
+    const db = { a: { b: '数据库' }, d: 'x', e: '新增' };
+    expect(mergeMessages(base, diffMessages(db, base))).toEqual(mergeMessages(base, db));
   });
 });
 

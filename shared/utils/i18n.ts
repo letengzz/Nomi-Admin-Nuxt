@@ -43,6 +43,34 @@ export function mergeMessages(
 }
 
 /**
+ * 取「数据库译文里与内置文案不同的部分」。
+ *
+ * 服务端渲染前要先装好数据库译文，客户端水合时也必须拿到同一份 —— 否则
+ * 服务端吐的是「欢迎使用 XX」、客户端首帧还是内置的「欢迎使用 {name}」，
+ * 水合后又被改回去，就是登录页那一下文案闪动。
+ *
+ * 但整棵消息树有近十万字符，塞进每一页的 HTML payload 里太重；这里只保留
+ * 真正被改过的叶子，客户端拿「内置文案 + 差量」重建出来的结果与全量合并完全一致。
+ */
+export function diffMessages(
+  source: Record<string, unknown>,
+  base: Record<string, unknown>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (isPlainObject(value)) {
+      const nested = diffMessages(value, isPlainObject(base[key]) ? base[key] : {});
+      if (Object.keys(nested).length > 0) result[key] = nested;
+      continue;
+    }
+    // 与内置文案一致就没什么可传的；不一致（含内置里没有这条）才留差量。
+    if (base[key] === value) continue;
+    result[key] = value;
+  }
+  return result;
+}
+
+/**
  * 导航时的语言裁决：首屏认 URL，站内跳转认用户偏好。
  *
  * @nuxtjs/i18n 每次导航都按目标路径前缀判语言，而后台菜单跳转不带前缀，
